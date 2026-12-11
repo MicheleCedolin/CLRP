@@ -35,7 +35,7 @@ const Charts = (() => {
     let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Gap to the best known solution per seed">`;
     for (const t of ticks) s += `<line class="grid" x1="${L}" x2="${W - R}" y1="${Y(t)}" y2="${Y(t)}"/><text x="${L - 6}" y="${Y(t) + 4}" text-anchor="end">${num(t, Math.abs(t) < 10 && t % 1 ? 1 : 0)}%</text>`;
     s += `<line x1="${L}" x2="${W - R}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--ok)" stroke-width="1.6" stroke-dasharray="5 4"/><text x="${W - R}" y="${Y(0) - 5}" text-anchor="end" style="fill:var(--ok)">best known solution</text>`;
-    ok.forEach((r, i) => { s += `<circle cx="${X(i)}" cy="${Y(r.gap)}" r="5" fill="${r.gap <= 1e-9 ? 'var(--ok)' : 'var(--accent)'}"><title>seed ${r.seed}: cost ${num(r.objective, 2)}, gap ${num(r.gap, 2)}%</title></circle><text x="${X(i)}" y="${H - 14}" text-anchor="middle">${r.seed}</text>`; });
+    ok.forEach((r, i) => { s += `<circle cx="${X(i)}" cy="${Y(r.gap)}" r="5" fill="${r.gap <= 1e-9 ? 'var(--ok)' : 'var(--data, var(--accent))'}"><title>seed ${r.seed}: cost ${num(r.objective, 2)}, gap ${num(r.gap, 2)}%</title></circle><text x="${X(i)}" y="${H - 14}" text-anchor="middle">${r.seed}</text>`; });
     s += `<text x="${(L + W - R) / 2}" y="${H - 1}" text-anchor="middle">seed</text><text transform="translate(12 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle">gap to best known (%)</text></svg>`;
     el.innerHTML = s;
   }
@@ -65,7 +65,7 @@ const Charts = (() => {
       let d = ''; let prev = null;
       for (const p of r.trajectory) { const x = X(+p.time_s), y = Y(+p.objective); d += (prev === null ? `M${x.toFixed(1)},${y.toFixed(1)}` : `H${x.toFixed(1)}V${y.toFixed(1)}`); prev = y; }
       d += `H${X(tmax).toFixed(1)}`; const isBest = r === best;
-      s += `<path d="${d}" fill="none" stroke="${isBest ? 'var(--accent)' : 'var(--muted)'}" stroke-opacity="${isBest ? 1 : .45}" stroke-width="${isBest ? 2 : 1}"><title>seed ${r.seed}</title></path>`;
+      s += `<path d="${d}" fill="none" stroke="${isBest ? 'var(--data, var(--accent))' : 'var(--muted)'}" stroke-opacity="${isBest ? 1 : .45}" stroke-width="${isBest ? 2 : 1}"><title>seed ${r.seed}</title></path>`;
     }
     if (bks && Y(bks) >= Tp && Y(bks) <= H - B) s += `<line x1="${L}" x2="${W - R}" y1="${Y(bks)}" y2="${Y(bks)}" stroke="var(--ok)" stroke-width="1.4" stroke-dasharray="5 4"/><text x="${W - R}" y="${Y(bks) - 5}" text-anchor="end" style="fill:var(--ok)">best known</text>`;
     s += `<text x="${(L + W - R) / 2}" y="${H - 2}" text-anchor="middle">time (s)</text><text transform="translate(12 ${(Tp + H - B) / 2}) rotate(-90)" text-anchor="middle">best cost so far</text></svg>`;
