@@ -8,7 +8,7 @@
 'use strict';
 // @@PRECACHE-BEGIN
 const PREFIX = "clrp-";
-const BUILD = '082b0943f3f2';
+const BUILD = 'eabcc86c2138';
 const FILES = [
   "css/family.css",
   "css/fonts/LICENSE-LibreBaskerville.txt",
@@ -101,6 +101,7 @@ const FILES = [
   "data/instances/coordP133222.dat",
   "data/learn_map.json",
   "data/literature.json",
+  "guide.html",
   "icons/apple-touch-icon.png",
   "icons/icon-192.png",
   "icons/icon-512.png",
@@ -117,6 +118,7 @@ const FILES = [
   "js/exact-worker.js",
   "js/exact.js",
   "js/fam-picker.js",
+  "js/guide.js",
   "js/highs/LICENSE",
   "js/highs/highs.js",
   "js/highs/highs.wasm",

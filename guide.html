@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A one-minute narrated video guide to CLRP Solver, with captions and chapters.">
+<title>CLRP Solver: Guide</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%238a2b1c'/%3E%3Ctext x='16' y='21.5' text-anchor='middle' font-family='Libre Baskerville,Baskerville,Georgia,Times New Roman,serif' font-weight='700' font-size='14' fill='%23ffffff'%3EMC%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/family.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#1b1a17">
+<style>
+  .guide-main { max-width: 980px; margin: 0 auto; padding: 1.2rem 1rem 2.5rem; }
+  .guide-main h1 { margin: .4rem 0 .5rem; }
+  .guide-video { margin: 1rem 0 .6rem; }
+  .guide-video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #f4e7e2;
+    border: 1px solid #e2dbc9; border-radius: 10px; }
+  .guide-video figcaption { margin-top: .5rem; font-size: .9rem; color: #58564d; }
+  .guide-chapters { list-style: none; padding: 0; margin: .4rem 0 1.2rem; }
+  .guide-chapters li { margin: .25rem 0; }
+  .guide-chapters button { font: inherit; background: none; border: 0; padding: .2rem 0; cursor: pointer; color: inherit; text-align: left; }
+  .guide-chapters button:hover span.t, .guide-chapters button:focus span.t { text-decoration: underline; }
+  .guide-chapters span.t { display: inline-block; min-width: 3.2em; font-variant-numeric: tabular-nums; color: #8a2b1c; font-weight: 600; }
+  .guide-open { display: inline-block; margin-top: .3rem; padding: .5rem 1rem; border-radius: 6px; background: #8a2b1c; color: #fff !important; text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="fam-bar"><div class="fam-in"><a class="fam-home" href="https://michelecedolin.com/"><span class="fam-mono" aria-hidden="true">MC</span>Michele Cedolin</a><span class="fam-desk">Research software</span><div class="fam-apps" role="navigation" aria-label="Other tools"><a href="https://michelecedolin.com/VRP-Learn/">VRP Solver</a><a href="https://michelecedolin.com/LLRP/">LLRP Solver</a><a href="https://michelecedolin.com/forecast-studio/">Forecast Studio</a><a href="index.html" aria-current="page">CLRP Solver</a></div></div></div>
+<header class="top"><div class="wrap">
+  <h1 class="fam-name"><svg class="fam-mark" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M7 16 L3.5 10 L9 7.5 Z"/><rect class="d" x="4.5" y="13.5" width="5" height="5"/><rect x="16" y="3.5" width="4.5" height="4.5"/><rect x="16" y="15.5" width="4.5" height="4.5"/></svg>CLRP Solver</h1>
+  <nav><a href="index.html">Solver</a><a href="learn.html">Learn</a><a href="guide.html" aria-current="page">Guide</a></nav>
+  <p class="tagline">A one-minute narrated guide to the solver.</p>
+</div></header>
+
+<main class="guide-main">
+  <h1>How to use CLRP Solver</h1>
+  <p>A one-minute guide to CLRP Solver, narrated in English with captions. Everything it shows runs in your browser.</p>
+  <figure class="guide-video">
+    <video id="guide-video" controls preload="metadata" playsinline poster="media/clrp-solver-guide-poster.jpg">
+      <source src="media/clrp-solver-guide.mp4" type="video/mp4">
+      <track kind="captions" srclang="en" label="English" src="media/clrp-solver-guide.vtt" default>
+      Your browser cannot play this video. <a href="media/clrp-solver-guide.mp4">Download it (MP4)</a>.
+    </video>
+    <figcaption><a href="media/clrp-solver-guide.mp4" download>Download the video (MP4)</a> · <a href="media/clrp-solver-guide.vtt" download>Captions (WebVTT)</a></figcaption>
+  </figure>
+  <h2>In the video</h2>
+  <ol class="guide-chapters">
+    <li><button type="button" data-t="0"><span class="t">0:00</span> What the solver does</button></li>
+    <li><button type="button" data-t="12"><span class="t">0:12</span> Choose an instance or upload your own file</button></li>
+    <li><button type="button" data-t="18"><span class="t">0:18</span> Quick start and Expert mode</button></li>
+    <li><button type="button" data-t="26"><span class="t">0:26</span> Run and read the results</button></li>
+    <li><button type="button" data-t="36"><span class="t">0:36</span> Solve exactly with HiGHS, or export the model</button></li>
+    <li><button type="button" data-t="46"><span class="t">0:46</span> Download the results and copy the citation</button></li>
+  </ol>
+  <p><a class="guide-open" href="index.html">Open CLRP Solver</a> <a href="learn.html">Read the Learn page</a></p>
+</main>
+<div class="fam-foot"><span class="fam-mono" aria-hidden="true">MC</span><span>Research software by <a href="https://michelecedolin.com/">Michele Cedolin</a></span><span class="fam-links"><a href="index.html">Solver</a><a href="learn.html">Learn</a><a href="guide.html">Guide</a><a href="https://github.com/MicheleCedolin/CLRP">GitHub</a><a href="https://michelecedolin.com/">michelecedolin.com</a></span><span class="fam-contact">More questions? <a href="mailto:contact@michelecedolin.com">contact@michelecedolin.com</a></span><span class="fam-privacy">Anonymous usage counts only (<a href="https://www.goatcounter.com/privacy">GoatCounter</a>): no cookies, no personal data, no IP addresses stored.</span></div>
+<div class="fam-foot"><span class="fam-mono" aria-hidden="true">MC</span><span>Research software by <a href="https://michelecedolin.com/">Michele Cedolin</a></span><span class="fam-links"><a href="index.html">Solver</a><a href="learn.html">Learn</a><a href="https://github.com/MicheleCedolin/CLRP">GitHub</a><a href="https://michelecedolin.com/">michelecedolin.com</a></span><span class="fam-contact">More questions? <a href="mailto:contact@michelecedolin.com">contact@michelecedolin.com</a></span><span class="fam-privacy">Anonymous usage counts only (<a href="https://www.goatcounter.com/privacy">GoatCounter</a>): no cookies, no personal data, no IP addresses stored.</span></div>
+<script src="js/pwa.js" data-app="CLRP Solver" data-key="clrp" data-nav="header nav"></script>
+<script data-goatcounter="https://michelecedolin.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script src="js/guide.js"></script>
+</body>
+</html>

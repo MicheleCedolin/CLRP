@@ -3,6 +3,7 @@
  "include": [
   "index.html",
   "learn.html",
+  "guide.html",
   "css",
   "js",
   "wasm",
