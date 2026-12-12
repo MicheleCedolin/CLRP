@@ -8,12 +8,12 @@
  "year": 2026,
  "version": "",
  "doi": "",
- "url": "https://michelecedolin.com/Capacitated-Location-Routing-Problem-CLRP-/",
+ "url": "https://michelecedolin.com/CLRP/",
  "paper": "",
  "related": [
   {
    "label": "Source code",
-   "url": "https://github.com/MicheleCedolin/Capacitated-Location-Routing-Problem-CLRP-"
+   "url": "https://github.com/MicheleCedolin/CLRP"
   }
  ]
 }

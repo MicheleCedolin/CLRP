@@ -67,7 +67,7 @@ Before switching it on: archive a release (for example on Zenodo), then write th
 
 ## How to cite
 
-> Cedolin, M. (2026). *CLRP Solver: capacitated location-routing heuristics in the browser* [Web application]. https://github.com/MicheleCedolin/Capacitated-Location-Routing-Problem-CLRP-
+> Cedolin, M. (2026). *CLRP Solver: capacitated location-routing heuristics in the browser* [Web application]. https://github.com/MicheleCedolin/CLRP
 
 GitHub's "Cite this repository" button gives the same reference as BibTeX or APA, generated from [`CITATION.cff`](CITATION.cff).
 

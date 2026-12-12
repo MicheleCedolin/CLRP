@@ -330,7 +330,7 @@
   function writeLP(M, extraRows) {
     const out = [], rows = M.rows.concat(extraRows || []);
     (M.comment || []).forEach(c => out.push('\\ ' + c));
-    out.push('\\ Written by CLRP Solver (https://github.com/MicheleCedolin/Capacitated-Location-Routing-Problem-CLRP-); solve it with any MIP solver, e.g. gurobi_cl ResultFile=model.sol model.lp');
+    out.push('\\ Written by CLRP Solver (https://github.com/MicheleCedolin/CLRP); solve it with any MIP solver, e.g. gurobi_cl ResultFile=model.sol model.lp');
     const terms = (idx, val) => { const parts = idx.map((c, k) => (val[k] < 0 ? '- ' : '+ ') + (Math.abs(val[k]) === 1 ? '' : num(Math.abs(val[k])) + ' ') + M.vars[c].name); const L = []; for (let k = 0; k < parts.length; k += 8) L.push(parts.slice(k, k + 8).join(' ')); return L.join('\n   ') || '0 ' + M.vars[0].name; };
     const oi = [], ov = []; M.vars.forEach((v, c) => { if (v.cost !== 0) { oi.push(c); ov.push(v.cost); } });
     out.push('Minimize', ' obj: ' + terms(oi, ov), 'Subject To');
