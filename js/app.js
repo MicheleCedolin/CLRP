@@ -43,15 +43,21 @@
     $('inst-info').textContent = `${i.n} customers · ${i.m} depots · vehicle capacity ${num(i.Q)} · total demand ${num(tot)}` + (i.vcost !== undefined ? ` · vehicle cost ${num(i.vcost, 2)}` : '') + (i.bks ? ` · best known ${num(i.bks, 2)}` : ' · no best known value');
     $('inst-map').hidden = false; Charts.instanceMap($('inst-map'), i);
   }
+  /* a new instance: the results, the routes and the exact card belong to the old one, so they are cleared
+     (the exact card listens for the event); nothing changes while a run is going */
+  function instanceChanged() {
+    if (!state.running && state.results.length) { if (player) player.stop(); state.results = []; state.runSpec = null; renderResults(); }
+    document.dispatchEvent(new Event('clrp-instance'));
+  }
   async function loadBuiltin(id) {
     const o = byId[id]; const url = `data/instances/${o.file}`;
     if (!state.instCache[id]) state.instCache[id] = new Uint8Array(await (await fetch(url)).arrayBuffer());
-    state.inst = o; state.bytes = state.instCache[id]; state.custom = null; setInfo(); updateEst();
+    state.inst = o; state.bytes = state.instCache[id]; state.custom = null; setInfo(); updateEst(); instanceChanged();
   }
   $('inst-sel').onchange = () => loadBuiltin($('inst-sel').value);
   document.querySelectorAll('input[name=isrc]').forEach(r => r.onchange = () => {
     const up = document.querySelector('input[name=isrc]:checked').value === 'upload'; $('inst-builtin').hidden = up; $('inst-upload').hidden = !up;
-    if (up) { state.inst = null; state.bytes = null; state.custom = null; setInfo(); $('up-file').value = ''; } else loadBuiltin($('inst-sel').value);
+    if (up) { state.inst = null; state.bytes = null; state.custom = null; setInfo(); $('up-file').value = ''; instanceChanged(); } else loadBuiltin($('inst-sel').value);
   });
   $('up-file').onchange = async () => {
     const f = $('up-file').files[0]; $('up-err').textContent = ''; if (!f) return;
@@ -60,8 +66,8 @@
       const text = await f.text(), isJson = /\.json$/i.test(f.name) || text.trim().startsWith('{'); const g = isJson ? parseJsonInst(text) : parseDat(text);
       if (g.n < 2 || g.m < 1) throw new Error('an instance needs at least 2 customers and 1 depot'); if (g.n > 500 || g.m > 50) throw new Error('at most 500 customers and 50 depots are accepted');
       const name = 'upload-' + f.name.replace(/\.[^.]*$/, '').replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 24), path = isJson ? 'upload/' + name + '.json' : 'upload/P/' + name + '.dat';
-      state.inst = Object.assign(g, { id: name, family: 'U', bks: null }); state.bytes = new TextEncoder().encode(text); state.custom = { path }; setInfo(); updateEst();
-    } catch (e) { state.inst = null; state.bytes = null; state.custom = null; setInfo(); $('up-err').textContent = 'Cannot read this file: ' + e.message; }
+      state.inst = Object.assign(g, { id: name, family: 'U', bks: null }); state.bytes = new TextEncoder().encode(text); state.custom = { path }; setInfo(); updateEst(); instanceChanged();
+    } catch (e) { state.inst = null; state.bytes = null; state.custom = null; setInfo(); instanceChanged(); $('up-err').textContent = 'Cannot read this file: ' + e.message; }
   };
   $('up-example').onclick = () => {
     const ex = { vehicle_capacity: 40, vehicle_costs: 20, depots: [{ x: 10, y: 10, capacity: 70, costs: 100 }, { x: 90, y: 80, capacity: 70, costs: 120 }], customers: [[20, 15, 12], [30, 40, 9], [15, 70, 15], [60, 20, 10], [80, 60, 14], [85, 90, 11], [50, 50, 8], [70, 85, 13]].map(([x, y, demand]) => ({ x, y, demand })) };
@@ -176,11 +182,12 @@
     } catch (e) { $('run-err').textContent = 'The run stopped: ' + (e.message || e); }
     state.running = null; setRunning(false); renderResults();
   };
-  /* "Try an example": a small instance, the recommended setting, 3 seeds of 2 s, then the replay of the best routes */
+  /* "Try an example": coord20-5-2b (its optimum is proven in about 15 s, so the exact card can be tried on it too), the
+     recommended setting, 3 seeds of 2 s, then the replay of the best routes */
   $('try-ex').onclick = async () => {
     if (state.running) return;
     track('example-clrp');
-    const ex = 'coord20-5-1'; if (!byId[ex]) return;
+    const ex = 'coord20-5-2b'; if (!byId[ex]) return;
     if (document.body.classList.contains('quick')) setMode('quick', true);
     else { $('heur-sel').value = QUICK.heuristic; $('heur-sel').onchange(); $('ls-sel').value = QUICK.ls; state.ops = PRESET[QUICK.preset].operators.slice(); lsCard(); renderOps(); }
     const builtin = document.querySelector('input[name=isrc][value=builtin]'); if (builtin && !builtin.checked) { builtin.checked = true; $('inst-builtin').hidden = false; $('inst-upload').hidden = true; }
@@ -305,7 +312,7 @@
   };
 
   // ---------- start
-  $('foot').textContent = 'CLRP Solver — engine ' + (catalog.engine || '') + (catalog.kit_version ? ' · data release ' + catalog.kit_version : '');
+  $('foot').textContent = 'CLRP Solver — ' + (/engine/i.test(catalog.engine || '') ? catalog.engine : 'engine ' + (catalog.engine || '')) + (catalog.kit_version ? ' · data release ' + catalog.kit_version : '');
   $('heur-sel').value = 'ils'; heurCard(); renderParams(); lsCard(); $('ls-sel').value = 'rvnd'; state.ops = PRESET.common5.operators.slice(); lsCard(); renderOps();
   // ---------- quick start / expert. Quick start hides steps 2 and 3 and runs one fixed, documented setting.
   const QUICK = { heuristic: 'ils', ls: 'rvnd', preset: 'common5', seeds: 3, tlim: 5 };   // provisional choice (the page default); to be confirmed by the benchmark runs
@@ -324,6 +331,6 @@
   $('mode-quick').onclick = () => setMode('quick'); $('mode-expert').onclick = () => setMode('expert');
   { const q = new URLSearchParams(location.search).get('h'); let m = 'quick'; try { m = localStorage.getItem('clrp-mode') || 'quick'; } catch (e) { /* storage not available */ }
     if (q && H[q]) { setMode('expert', true); $('heur-sel').value = q; $('heur-sel').onchange(); } else setMode(m === 'expert' ? 'expert' : 'quick', true); }  // ?h=… is the link from the Learn page
-  await loadBuiltin('coord20-5-1'); $('inst-sel').value = 'coord20-5-1'; picker.refresh(); updateEst();
   window.CLRP = { state, buildSpec, catalog, manifest, buildReport };
+  await loadBuiltin('coord20-5-2b'); $('inst-sel').value = 'coord20-5-2b'; picker.refresh(); updateEst();
 })();

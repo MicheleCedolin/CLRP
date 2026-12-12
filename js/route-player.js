@@ -90,7 +90,9 @@
       if (!tl) return;
       const f = frame(tl, t);
       scrub.value = String(Math.round(1000 * (tl.end ? t / tl.end : 1)));
-      if (!quiet || f.atEnd) cap.textContent = caption(f);
+      /* the caption follows the replay while it plays (aria-live is off then, so screen readers hear only the
+         stop and the end); the text is written only when it changes */
+      const c = caption(f); if (cap.textContent !== c) cap.textContent = c;
       if (opt.onFrame) opt.onFrame(t, f, f.atEnd);
     }
     function setT(v, quiet) { t = Math.max(0, Math.min(tl ? tl.end : 0, v)); show(quiet); }
@@ -102,7 +104,7 @@
       if (!box.isConnected) { stop(); return; }
       const dt = Math.min(0.1, (now - lastNow) / 1000); lastNow = now;
       const v = t + dt * (+sel.value || 1) * tl.end / duration();
-      if (v >= tl.end - EPS) { setT(tl.end); stop(); return; }
+      if (v >= tl.end - EPS) { stop(); setT(tl.end); return; }   // stop first, so the end is announced
       setT(v, true); raf = requestAnimationFrame(loop);
     }
     function play(fromStart) {
