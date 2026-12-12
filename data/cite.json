@@ -1,6 +1,6 @@
 {
- "show": false,
- "_note": "Set show to true to display the How to cite box on both pages. Fill doi (e.g. a Zenodo DOI) and version first; empty fields are left out.",
+ "show": true,
+ "_note": "Shown on both pages. Fill doi (e.g. a Zenodo DOI) and version once there is a release; empty fields are left out.",
  "authors": [
   "Cedolin, Michele"
  ],
@@ -9,5 +9,11 @@
  "version": "",
  "doi": "",
  "url": "https://michelecedolin.com/Capacitated-Location-Routing-Problem-CLRP-/",
- "paper": ""
+ "paper": "",
+ "related": [
+  {
+   "label": "Source code",
+   "url": "https://github.com/MicheleCedolin/Capacitated-Location-Routing-Problem-CLRP-"
+  }
+ ]
 }
