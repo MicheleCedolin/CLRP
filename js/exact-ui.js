@@ -95,7 +95,7 @@
 
   function start(kind) {
     if (!I || busy) return;
-    const secs = Math.min(3600, Math.max(5, +$('ex-secs').value || 120));
+    const secs = Math.min(3600, Math.max(5, +$('ex-secs').value || 600));
     best = null; lb = -Infinity; hist = []; result = null; sets = ''; t0 = Date.now();
     try { worker = new Worker('js/exact-worker.js'); } catch (e) { status('Could not start the exact solver: ' + e.message); return; }
     setBusy(true); draw();
