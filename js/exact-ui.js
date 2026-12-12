@@ -40,7 +40,7 @@
     $('ex-solve').disabled = !!m; $('ex-solve').title = m;
     $('ex-bound').disabled = !!b; $('ex-bound').title = b;
     $('ex-lp').disabled = $('ex-mps').disabled = $('ex-solfile').disabled = !!b;
-    status(!I ? 'Load an instance first.' : m ? 'Exact solution not available: ' + m + '.' : 'Ready: ' + I.n + ' customers, ' + I.m + ' possible depots, distances ' + (rule === 'ceil100' ? '× 100 rounded up' : 'real (not rounded)') + '.');
+    status(!I ? (window.CLRP ? 'Load an instance first.' : 'Loading the instance…') : m ? 'Exact solution not available: ' + m + '.' : 'Ready: ' + I.n + ' customers, ' + I.m + ' possible depots, distances ' + (rule === 'ceil100' ? '× 100 rounded up' : 'real (not rounded)') + '.');
     draw();
   }
   function bestHeuristic() {
@@ -163,6 +163,8 @@
     $('ex-solfile').value = ''; draw(); });
 
   let seen = null;
+  /* app.js announces a new instance at once; the timer below is the fallback and keeps the heuristic gap current */
+  document.addEventListener('clrp-instance', () => { const st = S(); if (st.inst !== seen) { seen = st.inst; reset(); } });
   setInterval(() => { const st = S(); if (st.inst !== seen) { seen = st.inst; reset(); } else if (!busy) $('ex-heur').textContent = (() => { const h = bestHeuristic(); return h && isFinite(lb) ? pct(X.gapOf(h.objective, lb)) : '–'; })(); }, 500);
   reset();
 })();
