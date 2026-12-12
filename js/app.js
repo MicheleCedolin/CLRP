@@ -157,7 +157,7 @@
   function setRunning(on) { $('run').disabled = on; $('cancel').disabled = !on; ['try-ex', 'inst-sel', 'heur-sel', 'ls-sel', 'preset-sel', 'op-add', 'seed0', 'nseeds', 'tlim', 'nwork'].forEach(id => $(id).disabled = on); }
   // Anonymous usage counts (GoatCounter): only the event name is sent, never instances, settings or results.
   // Events: solve-clrp (run started), solved-clrp (run finished, not cancelled), example-clrp (Try an example),
-  // download-clrp-<csv|log|solution|settings|example>; pwa.js adds install-clrp and open-app-clrp.
+  // download-clrp-<csv|pdf|log|solution|settings|example>; pwa.js adds install-clrp and open-app-clrp.
   function track(name) { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: name, title: name, event: true }); } catch (e) { /* counting is optional */ } }
 
   $('run').onclick = async () => {
@@ -235,11 +235,67 @@
   function download(name, text, type) { track('download-clrp-' + (/_settings\.json$/.test(name) ? 'settings' : /example_instance/.test(name) ? 'example' : /_best_seed/.test(name) ? 'solution' : name.split('.').pop())); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: type || 'text/plain' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
   const stamp = () => new Date().toISOString().replace(/[:T]/g, '-').slice(0, 19);
   const tag = () => `${state.runSpec.instance}_${state.runSpec.heuristic}_${state.runSpec.local_search}`;
-  $('dl-csv').onclick = () => {
-    if (!state.runSpec) return; const R = state.results.slice().sort((a, b) => a.seed - b.seed); const q = v => v === undefined || v === null ? '' : String(v);
-    const rows = [['instance', 'heuristic', 'local_search', 'neighborhoods', 'time_limit_s', 'seed', 'status', 'cost', 'opening', 'vehicle', 'routing', 'gap_pct', 'time_to_best_s', 'wall_s', 'open_depots', 'routes']];
-    for (const r of R) { const c = r.components || {}, s = r.solution; rows.push([state.runSpec.instance, state.runSpec.heuristic, state.runSpec.local_search, state.runSpec.neighborhoods, state.runSpec.time_limit, r.seed, r.status, r.objective, c.opening, c.vehicle, c.routing, r.gap, r.tbest, r.wall_s !== undefined ? r.wall_s.toFixed(2) : '', s ? s.open_depots.length : '', s ? s.routes.length : '']); }
+  /* the page build is the hash in the name of the offline cache (sw.js); empty when the page runs without it */
+  const pageBuild = async () => { try { const k = (await caches.keys()).filter(n => /^clrp-[0-9a-f]{12}$/.test(n)); return k.length === 1 ? k[0].slice(5) : ''; } catch (e) { return ''; } };
+  $('dl-csv').onclick = async () => {
+    if (!state.runSpec) return; const R = state.results.slice().sort((a, b) => a.seed - b.seed); const q = v => v === undefined || v === null ? '' : /[",\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v);
+    const build = await pageBuild();
+    const rows = [['instance', 'heuristic', 'local_search', 'neighborhoods', 'time_limit_s', 'seed', 'status', 'cost', 'opening', 'vehicle', 'routing', 'gap_pct', 'time_to_best_s', 'wall_s', 'open_depots', 'routes', 'engine', 'data_release', 'page_build']];
+    for (const r of R) { const c = r.components || {}, s = r.solution; rows.push([state.runSpec.instance, state.runSpec.heuristic, state.runSpec.local_search, state.runSpec.neighborhoods, state.runSpec.time_limit, r.seed, r.status, r.objective, c.opening, c.vehicle, c.routing, r.gap, r.tbest, r.wall_s !== undefined ? r.wall_s.toFixed(2) : '', s ? s.open_depots.length : '', s ? s.routes.length : '', catalog.engine || '', catalog.kit_version || '', build]); }
     download(`clrp_${tag()}_${stamp()}.csv`, rows.map(r => r.map(q).join(',')).join('\n') + '\n', 'text/csv');
+  };
+  /* one-page PDF report (report-pdf.js): settings, best routes, convergence, runs, exact result, how to repeat and cite */
+  let citeJson = null;
+  async function buildReport() {
+    const sp = state.runSpec, I = state.inst, R = state.results.slice().sort((a, b) => a.seed - b.seed), P = window.ReportPDF;
+    const ok = R.filter(r => r.status === 'ok' || (r.objective !== undefined && isFinite(r.objective))), bks = I && I.bks;
+    let best = null; for (const r of ok) if (!best || r.objective < best.objective) best = r;
+    const f = (v, d = 2) => v === undefined || v === null || !isFinite(v) ? '–' : num(v, d), build = await pageBuild();
+    if (citeJson === null) { try { citeJson = await fetch('data/cite.json').then(r => r.json()); } catch (e) { citeJson = {}; } }
+    const lsName = ([...$('ls-sel').options].find(o => o.value === sp.local_search) || {}).textContent || sp.local_search;
+    const nbName = sp.local_search === 'none' ? 'none' : PRESET[sp.neighborhoods] ? PRESET[sp.neighborhoods].label : `own list of ${sp.operators.length} operator(s)`;
+    const seeds = sp.seeds.length > 1 ? `${sp.seeds[0]}–${sp.seeds[sp.seeds.length - 1]} (${sp.seeds.length} runs)` : `${sp.seeds[0]} (1 run)`;
+    const meta = [['Instance', I.label && I.label !== I.id ? `${I.label} (${I.id})` : I.id], ['Customers / depots', `${I.n} / ${I.m}`], ['Vehicle capacity', String(I.Q)],
+      ['Best known value', bks ? f(bks) : 'none given'], ['Heuristic', H[sp.heuristic] ? H[sp.heuristic].label : sp.heuristic], ['Move selection', lsName],
+      ['Operator set', nbName], ['Seeds', seeds], ['Time limit', `${sp.time_limit} s per run, ${sp.workers} worker(s)`], ['Engine', catalog.engine || '–'],
+      ['Data release', catalog.kit_version || '–'], ['Page build', build || 'not recorded']];
+    let summary = 'No run finished successfully.';
+    if (ok.length) { const c = stats(ok.map(r => r.objective)); summary = `Best ${f(c.min)}` + (bks ? ` (gap ${f(100 * (c.min - bks) / bks)} %)` : '') + ` · mean ${f(c.m)} ± ${f(c.sd)} (sd) over ${ok.length} of ${R.length} runs` + (bks ? ` · ${ok.filter(r => r.objective <= bks + 1e-6).length} at or below the best known value` : ''); }
+    const rep = { title: 'CLRP Solver – run report', subtitle: 'Made on ' + P.stamp() + ' · ' + (citeJson.url || location.href.split(/[?#]/)[0]).replace(/^https?:\/\//, ''), meta, summary,
+      author: 'Michele Cedolin', creator: 'CLRP Solver', cite: P.citeFrom(citeJson.show ? citeJson : null),
+      footer: 'Made in your browser by CLRP Solver; the instance and the settings did not leave this device.' };
+    if (best && best.solution) {
+      const s = best.solution, open = new Set(s.open_depots);
+      rep.map = { title: `Routes of the best run (seed ${best.seed})`, caption: `${s.open_depots.length} open depot(s) (filled squares), closed candidates dashed, ${s.routes.length} route(s), one colour each.`,
+        customers: I.cus.map(c => [c[0], c[1]]), depots: I.dep.map((d, i) => ({ x: d[0], y: d[1], open: open.has(i) })),
+        routes: s.routes.map((q, i) => ({ pts: [I.dep[q.depot]].concat(q.customers.map(c => I.cus[c]), [I.dep[q.depot]]).map(p => [p[0], p[1]]), color: P.PALETTE[i % P.PALETTE.length] })) };
+    }
+    const runs = ok.filter(r => r.trajectory && r.trajectory.length);
+    const bestSoFar = tr => { let m = Infinity; return tr.map(p => [+p.time_s, (m = Math.min(m, +p.objective))]); };
+    if (runs.length) rep.chart = { title: 'Convergence', caption: (runs.length > 1 ? `Best cost so far in each run; seed ${best.seed} in colour.` : 'Best cost so far.') + (bks ? ' Dashed: best known value.' : ''),
+      xLabel: 'time (s)', yLabel: 'best cost so far', xmax: sp.time_limit, hline: bks ? { y: bks, label: 'best known' } : null,
+      series: runs.filter(r => r !== best).map(r => ({ pts: bestSoFar(r.trajectory), color: '#A9A9A9', width: 0.6, extendTo: sp.time_limit }))
+        .concat(runs.includes(best) ? [{ pts: bestSoFar(best.trajectory), color: '#8A1C2B', width: 1.4, extendTo: sp.time_limit }] : []) };
+    rep.table = { title: 'Runs', head: ['Seed', 'Cost', 'Opening', 'Vehicles', 'Routing', 'Gap', 'Time to best', 'Wall time', 'Status'], align: ['r', 'r', 'r', 'r', 'r', 'r', 'r', 'r', 'l'],
+      widths: [0.8, 1.5, 1.3, 1.2, 1.3, 1, 1.2, 1.1, 1], best: R.indexOf(best),
+      rows: R.map(r => { const c = r.components || {}; return [r.seed, f(r.objective), f(c.opening), f(c.vehicle), f(c.routing), r.gap === undefined || r.gap === null ? '–' : f(r.gap) + ' %', f(r.tbest) + ' s', f(r.wall_s, 1) + ' s', r.status || '']; }) };
+    rep.blocks = [];
+    const ex = window.CLRPExactState ? window.CLRPExactState() : null;
+    if (ex && ex.instance === I.id && !ex.running) {
+      const d = ex.rule === 'ceil100' ? 0 : 2, rule = ex.rule === 'ceil100' ? '100 × distance, rounded up' : 'real distance';
+      const line = ex.kind === 'bound' ? `Lower bound ${f(ex.lb, d)} after ${f(ex.seconds, 1)} s: every solution costs at least this much.`
+        : ex.kind === 'mip' ? (ex.proven ? `Optimal value ${f(ex.best, d)}, proven in ${f(ex.seconds, 1)} s.` : ex.best !== null ? `Best ${f(ex.best, d)}, lower bound ${ex.lb !== null ? f(ex.lb, d) : '–'}` + (ex.lb ? `, gap ${f(100 * (ex.best - ex.lb) / ex.best)} %` : '') + ` (stopped at the ${ex.status}, ${f(ex.seconds, 1)} s).` : `No solution found (${ex.status}).`)
+        : ex.best !== null ? `Solution read from a file: cost ${f(ex.best, d)}, ${ex.feasible ? 'feasible' : 'not feasible'}.` : '';
+      if (line) rep.blocks.push({ title: 'Exact solution (HiGHS in the browser)', lines: [line + ` Distance rule: ${rule}.`] });
+    }
+    const own = Object.entries(sp.params || {}).map(([k, v]) => `${k} = ${v}`);
+    rep.blocks.push({ title: 'Settings', lines: [(own.length ? 'Parameters changed from their defaults: ' + own.join(', ') + '.' : 'All heuristic parameters at their defaults.') + (sp.local_search !== 'none' && sp.operators.length ? ' Operators in order: ' + sp.operators.join(', ') + '.' : '')] });
+    rep.blocks.push({ title: 'Repeat this run', lines: ['Download settings (JSON) saves these settings, the seeds and the engine arguments. With a time limit the number of iterations depends on the speed of the device, so another device can give other costs.'] });
+    return rep;
+  }
+  $('dl-pdf').onclick = async () => {
+    if (!state.runSpec || !state.results.length || !window.ReportPDF) return;
+    const rep = await buildReport(); download(`clrp_${tag()}_${stamp()}_report.pdf`, window.ReportPDF.build(rep), 'application/pdf');
   };
   $('dl-log').onclick = () => { if (!state.runSpec) return; const R = state.results.slice().sort((a, b) => a.seed - b.seed); download(`clrp_${tag()}_${stamp()}.log`, R.map(r => `==== seed ${r.seed} · status ${r.status} · wall ${r.wall_s ? r.wall_s.toFixed(2) : '?'} s ====\n${r.sol_txt || ''}\n${r.log || ''}\n`).join('\n')); };
   $('dl-sol').onclick = () => { const ok = state.results.filter(r => r.solution); if (!ok.length) return; const b = ok.reduce((a, c) => a.objective <= c.objective ? a : c); download(`clrp_${tag()}_best_seed${b.seed}.json`, JSON.stringify(b.solution, null, 1), 'application/json'); };
@@ -269,5 +325,5 @@
   { const q = new URLSearchParams(location.search).get('h'); let m = 'quick'; try { m = localStorage.getItem('clrp-mode') || 'quick'; } catch (e) { /* storage not available */ }
     if (q && H[q]) { setMode('expert', true); $('heur-sel').value = q; $('heur-sel').onchange(); } else setMode(m === 'expert' ? 'expert' : 'quick', true); }  // ?h=… is the link from the Learn page
   await loadBuiltin('coord20-5-1'); $('inst-sel').value = 'coord20-5-1'; picker.refresh(); updateEst();
-  window.CLRP = { state, buildSpec, catalog, manifest };
+  window.CLRP = { state, buildSpec, catalog, manifest, buildReport };
 })();

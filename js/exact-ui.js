@@ -151,6 +151,9 @@
   $('ex-dlsol').addEventListener('click', () => { if (!best) return;
     const out = Object.assign({}, best, { proven_optimal: !!(result && result.proven), lower_bound: isFinite(lb) ? lb : null, distance_rule: rule, solver: 'HiGHS (exact search by depot sets)' });
     download('clrp_' + tag() + '_exact.json', JSON.stringify(out, null, 1)); });
+  /* read by the PDF report (app.js): what this card shows now, or null before any exact run */
+  window.CLRPExactState = () => (best || isFinite(lb) ? { instance: I && I.id, best: best ? best.objective : null, feasible: best ? !(best.violations && best.violations.length) : null,
+    lb: isFinite(lb) ? lb : null, proven: !!(result && result.proven), kind: result ? result.kind : busy ? 'running' : 'file', status: result ? result.status : '', seconds: result ? result.seconds : null, rule, running: busy } : null);
   $('ex-solfile').addEventListener('change', async () => {
     const f = $('ex-solfile').files[0]; if (!f || !I) return;
     try { const M = X.model(I, rule), r = X.solutionFromFile(I, M, await f.text());
