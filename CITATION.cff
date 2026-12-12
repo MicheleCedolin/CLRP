@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below. Please also cite the papers and the benchmark data sources listed on the Learn page (https://michelecedolin.com/Capacitated-Location-Routing-Problem-CLRP-/learn.html) and in data/DATA_NOTICE.md."
+type: software
+title: "CLRP Solver: capacitated location-routing heuristics in the browser"
+abstract: "A web application that runs heuristics for the capacitated location-routing problem (CLRP) in the browser (C++ compiled to WebAssembly). It includes 79 built-in benchmark instances (P, B, T) with best known values, 18 heuristics and 18 local-search operators, an exact solver for small instances (HiGHS), route and convergence views, and a Learn page with the model, the operators and the literature."
+authors:
+  - family-names: Cedolin
+    given-names: Michele
+repository-code: "https://github.com/MicheleCedolin/Capacitated-Location-Routing-Problem-CLRP-"
+url: "https://michelecedolin.com/Capacitated-Location-Routing-Problem-CLRP-/"
+license: MIT
+keywords:
+  - capacitated location-routing problem
+  - location-routing
+  - metaheuristics
+  - combinatorial optimization
+  - WebAssembly

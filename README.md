@@ -54,9 +54,8 @@ operating systems have not been tested.
 - **Depot layer `mip` is not offered:** the C++ engine has no MILP solver. Only `none` and `halving` are available.
 - **BKS values are published snapshots,** not certified optima; negative gaps are possible. For the P set, distances are x100 and rounded up
   as stated by the creators of the set (Prins et al. 2007); see `data/DATA_NOTICE.md`.
-- **Data and licence.** The licence of the code does not cover the instance data and reference values; read
-  `data/DATA_NOTICE.md` and complete its checklist before making the repository public. No licence file is included
-  here: add the licence you chose for the lab application.
+- **Data and licence.** The licence of the code does not cover the instance data and reference values; see
+  `data/DATA_NOTICE.md`.
 - **Regenerating the data files.** `data/instances.json`, `data/instances/*.dat` and `data/catalog.json` come from the lab
   application kit (version in `catalog.json`, field `kit_version`); `tools/make_literature.py` regenerates the two
   literature files. After a change run the three tests above.
@@ -65,3 +64,13 @@ operating systems have not been tested.
 
 Both pages contain a hidden "How to cite" box. It is filled from `data/cite.json` and appears only when `"show"` is `true`.
 Before switching it on: archive a release (for example on Zenodo), then write the DOI and the version into `data/cite.json`.
+
+## How to cite
+
+> Cedolin, M. (2026). *CLRP Solver: capacitated location-routing heuristics in the browser* [Web application]. https://github.com/MicheleCedolin/Capacitated-Location-Routing-Problem-CLRP-
+
+GitHub's "Cite this repository" button gives the same reference as BibTeX or APA, generated from [`CITATION.cff`](CITATION.cff).
+
+## License
+
+The original code and text of this project are released under the [MIT License](LICENSE). The benchmark data ([`data/DATA_NOTICE.md`](data/DATA_NOTICE.md)) and third-party components ([THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)) are not covered by it.
