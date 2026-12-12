@@ -53,5 +53,7 @@ h1, .brand { font-family: var(--fam-display); font-weight: 700; letter-spacing: 
 .fam-foot { max-width: 1180px; margin: 0 auto; padding: 10px 20px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; color: var(--fam-soft); font-size: .85rem; }
 .fam-foot .fam-mono { width: 18px; height: 18px; font-size: 9px; }
 .fam-foot a { color: var(--fam-accent); }
+.fam-links { display: inline-flex; flex-wrap: wrap; gap: 4px 14px; margin-left: auto; }
+.fam-links a { display: inline-block; padding: 4px 0; }
 
 @media print { .fam-bar { display: none; } }
