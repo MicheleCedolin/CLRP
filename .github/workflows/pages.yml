@@ -21,7 +21,7 @@ jobs:
       - name: Assemble the site (everything the browser needs, nothing else)
         run: |
           mkdir _site
-          cp -r index.html learn.html css js wasm data sw.js manifest.webmanifest icons _site/
+          cp -r index.html learn.html guide.html media css js wasm data sw.js manifest.webmanifest icons _site/
           touch _site/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
