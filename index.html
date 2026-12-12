@@ -105,6 +105,26 @@
   </div>
 </section>
 
+<section class="panel" id="ex-card">
+  <h2><span class="num">6</span>Exact solution <span class="muted small">(mixed-integer model, solved with HiGHS in your browser)</span></h2>
+  <p class="muted small">Solves the loaded instance exactly and proves how far a solution can be from the optimum. Every solution uses one set of depots, so the search splits into one multi-depot routing model per depot set: each set gets a lower bound (linear relaxation with rounded capacity cuts), sets whose bound is not below the best known cost are closed, and the others are solved as mixed-integer models with the depots fixed. The optimum is proven when every set is solved or closed. Instances with 20 customers and 5 depots usually take seconds to a few minutes; larger ones stop at the time limit with the best solution, a lower bound and the gap. <a href="learn.html#exact">Model and references</a>. Nothing is uploaded.</p>
+  <div class="row">
+    <div><label for="ex-secs">Time limit (s)</label> <input id="ex-secs" type="number" min="5" max="3600" value="300"></div>
+    <label><input id="ex-warm" type="checkbox" checked> start from the best heuristic run above, if there is one</label>
+  </div>
+  <div class="row"><button class="primary" id="ex-solve" type="button" disabled>Solve exactly</button><button id="ex-bound" type="button" disabled>Lower bound only</button><button id="ex-stop" type="button" disabled>Stop</button></div>
+  <p class="muted small" id="ex-status" role="status" aria-live="polite"></p>
+  <div class="info"><b>Best solution</b> <span id="ex-ub">–</span> · <b>lower bound</b> <span id="ex-lb">–</span> · <b>gap</b> <span id="ex-gap">–</span> · <b>depot sets</b> <span id="ex-sets">–</span> · <b>best heuristic run vs bound</b> <span id="ex-heur">–</span></div>
+  <div class="chart" id="ex-conv"></div>
+  <div class="info" id="ex-info"></div><div class="chart" id="ex-map" hidden></div>
+  <div class="row"><button id="ex-dlsol" type="button" disabled>Download solution (JSON)</button><button id="ex-lp" type="button" disabled>Download model (.lp)</button><button id="ex-mps" type="button" disabled>Download model (.mps)</button></div>
+  <details>
+    <summary>Solve the model with your own solver (Gurobi, CPLEX, …)</summary>
+    <p class="muted small">Download the full model (depots free) as <code>.lp</code> or <code>.mps</code>, solve it on your computer with your own licence, and load the solution file here to draw the routes. Examples: <code>gurobi_cl TimeLimit=600 ResultFile=model.sol model.lp</code> · <code>highs model.lp --solution_file model.sol</code>. Variable names: <code>x_d2_c5_k2 = 1</code> means a vehicle of depot 2 drives from the depot to customer 5; <code>y_d2 = 1</code> opens depot 2.</p>
+    <label for="ex-solfile">Solution file (Gurobi or HiGHS <code>.sol</code>, or lines “name value”)</label> <input id="ex-solfile" type="file" accept=".sol,.txt,text/plain,*/*">
+  </details>
+</section>
+
 <section class="panel" id="about">
   <h2>About this solver</h2>
   <p><strong>Problem.</strong> Each solution opens a set of depots, uses vehicles of limited capacity and visits every customer exactly once. The cost is <em>depot opening costs + fixed vehicle costs + routing costs</em>. A route starts and ends at the same depot, its load may not exceed the vehicle capacity, and the load of all routes of a depot may not exceed the depot capacity. <a href="learn.html#problem">Read the model on the Learn page.</a></p>
@@ -123,6 +143,8 @@
 <script src="js/route-player.js"></script>
 <script src="js/fam-picker.js"></script>
 <script src="js/app.js"></script>
+<script src="js/exact.js"></script>
+<script src="js/exact-ui.js"></script>
 <script src="js/pwa.js" data-app="CLRP Solver" data-key="clrp" data-nav="header nav"></script>
 <script data-goatcounter="https://michelecedolin.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script src="js/cite.js"></script>
