@@ -1,0 +1,14 @@
+{
+ "prefix": "clrp-",
+ "include": [
+  "index.html",
+  "learn.html",
+  "css",
+  "js",
+  "wasm",
+  "data",
+  "manifest.webmanifest",
+  "icons"
+ ],
+ "skip": []
+}

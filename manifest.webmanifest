@@ -1,0 +1,52 @@
+{
+ "id": "./",
+ "name": "CLRP Solver: capacitated location-routing in your browser",
+ "short_name": "CLRP",
+ "description": "Run capacitated location-routing heuristics in your browser. Works offline; nothing is uploaded.",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#faf7ef",
+ "theme_color": "#1b1a17",
+ "lang": "en",
+ "categories": [
+  "education",
+  "productivity",
+  "utilities"
+ ],
+ "icons": [
+  {
+   "src": "icons/icon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml"
+  },
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Solver",
+   "url": "./index.html"
+  },
+  {
+   "name": "Learn",
+   "url": "./learn.html"
+  }
+ ],
+ "prefer_related_applications": false
+}

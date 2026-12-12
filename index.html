@@ -8,6 +8,9 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%238a2b1c'/%3E%3Ctext x='16' y='21.5' text-anchor='middle' font-family='Libre Baskerville,Baskerville,Georgia,Times New Roman,serif' font-weight='700' font-size='14' fill='%23ffffff'%3EMC%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/site.css">
 <link rel="stylesheet" href="css/family.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#1b1a17">
 </head>
 <body>
 <div class="fam-bar"><div class="fam-in"><a class="fam-home" href="https://michelecedolin.com/"><span class="fam-mono" aria-hidden="true">MC</span>Michele Cedolin</a><span class="fam-desk">Research software</span><div class="fam-apps" role="navigation" aria-label="Other tools"><a href="https://michelecedolin.com/VRP-Learn/">VRP-Learn</a><a href="https://michelecedolin.com/forecast-studio/">Forecast Studio</a><a href="index.html" aria-current="page">CLRP Solver</a></div></div></div>
@@ -105,7 +108,7 @@
   <h2>About this solver</h2>
   <p><strong>Problem.</strong> Each solution opens a set of depots, uses vehicles of limited capacity and visits every customer exactly once. The cost is <em>depot opening costs + fixed vehicle costs + routing costs</em>. A route starts and ends at the same depot, its load may not exceed the vehicle capacity, and the load of all routes of a depot may not exceed the depot capacity. <a href="learn.html#problem">Read the model on the Learn page.</a></p>
   <p><strong>Gap.</strong> The gap is <span class="math">gap = 100 × <span class="frac"><span><i>z</i> − <i>z</i><sub>BKS</sub></span><span><i>z</i><sub>BKS</sub></span></span> %</span>, where <i>z</i> is the cost of the solution and <i>z</i><sub>BKS</sub> is the best known solution value published for the instance in the literature (<a href="learn.html#bks">see the note on BKS values</a>). A negative gap means the run found a cheaper solution than the published one.</p>
-  <p><strong>How it runs.</strong> The engine is compiled to WebAssembly and runs inside your browser, one Web Worker per seed slot. Your instances and settings are never sent to a server; the page only reports two anonymous counts (page opened, run started) to <a href="https://www.goatcounter.com">GoatCounter</a>, an analytics service that does not track personal data. Runs with the same seed, settings and time-independent budget give the same result on any computer; with a time limit the number of iterations done depends on the speed of your device, so costs can differ slightly between devices.</p>
+  <p><strong>How it runs.</strong> The engine is compiled to WebAssembly and runs inside your browser, one Web Worker per seed slot. Your instances and settings are never sent to a server; the page only reports a few anonymous counts (page opened, example tried, run started, run finished, file downloaded, app installed or opened) to <a href="https://www.goatcounter.com">GoatCounter</a>, an analytics service that does not track personal data. Runs with the same seed, settings and time-independent budget give the same result on any computer; with a time limit the number of iterations done depends on the speed of your device, so costs can differ slightly between devices.</p>
   <p><strong>Estimated time.</strong> number of seeds ÷ parallel workers (rounded up) × (time limit + about 1 s start-up). It is accurate to roughly ±50% if your computer is busy with other work. Browsers may slow down background tabs: keep this tab in front during a run.</p>
 </section>
 </main>
@@ -118,6 +121,7 @@
 <script src="js/charts.js"></script>
 <script src="js/route-player.js"></script>
 <script src="js/app.js"></script>
+<script src="js/pwa.js" data-app="CLRP Solver" data-key="clrp" data-nav="header nav"></script>
 <script data-goatcounter="https://michelecedolin.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script src="js/cite.js"></script>
 </body>

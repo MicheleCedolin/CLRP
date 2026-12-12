@@ -78,3 +78,12 @@ svg .rp-veh { stroke: var(--fam-panel); stroke-width: 2; }
 .fam-try:hover { background: var(--fam-accent-soft); }
 .fam-try:disabled { opacity: .55; cursor: default; }
 @media print { .rp, .fam-try { display: none; } }
+
+/* ---- installable app (pwa.js): Install button and bottom notice */
+.fam-install { font: inherit; font-size: .85rem; margin-left: .6rem; padding: .2rem .65rem; border-radius: 999px; border: 1px solid var(--fam-accent); background: transparent; color: var(--fam-accent); cursor: pointer; }
+.fam-install:hover, .fam-install:focus-visible { background: var(--fam-accent); color: #fff; }
+.fam-install[hidden] { display: none; }
+.fam-note { position: fixed; left: 50%; bottom: 1rem; transform: translateX(-50%); z-index: 50; max-width: min(36rem, calc(100vw - 2rem)); display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .6rem .8rem; border-radius: 10px; background: #1b1a17; color: #fff; box-shadow: 0 6px 24px rgba(0,0,0,.25); font-size: .9rem; }
+.fam-note button { font: inherit; font-size: .85rem; padding: .2rem .7rem; border-radius: 6px; border: 0; background: var(--fam-accent); color: #fff; cursor: pointer; }
+.fam-note button.secondary { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.4); }
+@media print { .fam-install, .fam-note { display: none !important; } }

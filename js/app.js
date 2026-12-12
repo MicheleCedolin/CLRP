@@ -151,14 +151,16 @@
     return { instance: state.inst.id, fam: state.inst.family, file: state.inst.file, custom: state.custom, heuristic: hid, local_search: ls, neighborhoods: nb, operators: ls === 'none' ? [] : state.ops.slice(), time_limit: T, checkpoints: ck, params: own, seeds, workers: Math.min(r.w, r.seeds) };
   }
   function setRunning(on) { $('run').disabled = on; $('cancel').disabled = !on; ['try-ex', 'inst-sel', 'heur-sel', 'ls-sel', 'preset-sel', 'op-add', 'seed0', 'nseeds', 'tlim', 'nwork'].forEach(id => $(id).disabled = on); }
-  // Anonymous usage count (GoatCounter): only the event name is sent, never instances, settings or results.
+  // Anonymous usage counts (GoatCounter): only the event name is sent, never instances, settings or results.
+  // Events: solve-clrp (run started), solved-clrp (run finished, not cancelled), example-clrp (Try an example),
+  // download-clrp-<csv|log|solution|settings|example>; pwa.js adds install-clrp and open-app-clrp.
   function track(name) { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: name, title: name, event: true }); } catch (e) { /* counting is optional */ } }
 
   $('run').onclick = async () => {
     $('run-err').textContent = ''; let spec; try { spec = buildSpec(); } catch (e) { $('run-err').textContent = e.message; return; }
     const wall = Math.ceil(spec.seeds.length / spec.workers) * (spec.time_limit + 1);
     if (wall > 120 && !confirm(`This run will take about ${(wall / 60).toFixed(1)} minutes and keep ${spec.workers} processor core(s) busy. Keep this tab open and in front. Start?`)) return;
-    track('solve-clrp');
+    track('solve-clrp'); state.cancelRequested = false;
     state.results = []; state.runSpec = spec; renderResults(); setRunning(true); $('bar').hidden = false; $('bar').firstElementChild.style.width = '0%'; $('status').textContent = 'Starting the engine…';
     const ctx = { catalog, instBytes: state.bytes, refRecord: state.inst.bks ? { problem: 'CLRP', family: state.inst.family, instance_id: state.inst.id, reference_best: state.inst.bks, status: state.inst.status } : null };
     let done = 0; const t0 = performance.now();
@@ -166,12 +168,14 @@
       const h = await Engine.runSeeds(spec, ctx, r => { done++; state.results.push(r); $('bar').firstElementChild.style.width = (100 * done / spec.seeds.length) + '%'; $('status').textContent = `${done} of ${spec.seeds.length} runs finished`; renderResults(); }, () => { $('status').textContent = `Running ${spec.seeds.length} run(s)…`; });
       state.running = h; await h.done;
       state.wall = (performance.now() - t0) / 1000; $('status').textContent = `Finished in ${state.wall.toFixed(1)} s`;
+      if (!state.cancelRequested && state.results.some(r => r.solution)) track('solved-clrp');
     } catch (e) { $('run-err').textContent = 'The run stopped: ' + (e.message || e); }
     state.running = null; setRunning(false); renderResults();
   };
   /* "Try an example": a small instance, the recommended setting, 3 seeds of 2 s, then the replay of the best routes */
   $('try-ex').onclick = async () => {
     if (state.running) return;
+    track('example-clrp');
     const ex = 'coord20-5-1'; if (!byId[ex]) return;
     if (document.body.classList.contains('quick')) setMode('quick', true);
     else { $('heur-sel').value = QUICK.heuristic; $('heur-sel').onchange(); $('ls-sel').value = QUICK.ls; state.ops = PRESET[QUICK.preset].operators.slice(); lsCard(); renderOps(); }
@@ -183,7 +187,7 @@
     autoplayNext = false;
     const box = $('route-chart'); if (box && box.scrollIntoView) box.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
-  $('cancel').onclick = () => { if (state.running) { state.running.cancel(); $('status').textContent = 'Cancelled.'; } };
+  $('cancel').onclick = () => { if (state.running) { state.cancelRequested = true; state.running.cancel(); $('status').textContent = 'Cancelled.'; } };
 
   // ---------- 5. results
   function stats(a) { const n = a.length, m = a.reduce((x, y) => x + y, 0) / n, sd = n > 1 ? Math.sqrt(a.reduce((x, y) => x + (y - m) * (y - m), 0) / (n - 1)) : 0; return { n, m, sd, min: Math.min(...a), max: Math.max(...a) }; }
@@ -224,7 +228,7 @@
   $('route-seed').onchange = drawRoutes;
 
   // ---------- downloads
-  function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: type || 'text/plain' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+  function download(name, text, type) { track('download-clrp-' + (/_settings\.json$/.test(name) ? 'settings' : /example_instance/.test(name) ? 'example' : /_best_seed/.test(name) ? 'solution' : name.split('.').pop())); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: type || 'text/plain' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
   const stamp = () => new Date().toISOString().replace(/[:T]/g, '-').slice(0, 19);
   const tag = () => `${state.runSpec.instance}_${state.runSpec.heuristic}_${state.runSpec.local_search}`;
   $('dl-csv').onclick = () => {
