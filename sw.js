@@ -8,7 +8,7 @@
 'use strict';
 // @@PRECACHE-BEGIN
 const PREFIX = "clrp-";
-const BUILD = 'fccf0af327ad';
+const BUILD = '8e69bf02a09c';
 const FILES = [
   "css/family.css",
   "css/fonts/LICENSE-LibreBaskerville.txt",
