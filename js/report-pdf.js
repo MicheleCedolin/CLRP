@@ -13,8 +13,8 @@
  *   summary: 'one line',                     // best cost, gap, mean ± sd
  *   table: { head: [...], rows: [[...]], align: ['l','r',...], widths: [relative numbers], more: 'note when rows were cut', best: rowIndex },
  *   map: { title, caption, routes: [{ pts: [[x,y],...], color }], customers: [[x,y],...], depots: [{ x, y, open }] },
- *   chart: { title, caption, xLabel, yLabel, series: [{ pts: [[x,y],...], color, width, step }], hline: { y, label }, logY },
- *   blocks: [{ title, lines: [...] }],       // short text blocks (exact solution, reproducibility)
+ *   chart: { title, caption, xLabel, yLabel, series: [{ pts: [[x,y],...], color, width, step, extendTo }], hline: { y, label }, logY, xmax, legend: [{ label, color }] },
+ *   blocks: [{ title, lines: [...], max }],  // short text blocks (exact solution, reproducibility); max lines, default 4
  *   cite: 'reference line', url, footer
  * }
  */
@@ -176,6 +176,11 @@ const ReportPDF = (() => {
       if (s.extendTo !== undefined) path.push([Xf(s.extendTo), path[path.length - 1][1]]);
       pg.poly(path, { color: s.color || MUTED, w: s.width || 0.7 });
     }
+    if (c.legend && c.legend.length) {                           // swatches in the top-right corner of the plot, at most 8
+      const L8 = c.legend.slice(0, 8), lw = Math.min(pw * 0.6, 14 + Math.max(...L8.map(e => textWidth(e.label, 6.5)))), lx = px + pw - lw - 3;
+      pg.rect(lx - 3, py + 2, lw + 4, 9 * L8.length + 4, { fill: [1, 1, 1], stroke: RULE, w: 0.4 });
+      L8.forEach((e, i) => { const yy = py + 9 + 9 * i; pg.line(lx, yy - 2, lx + 9, yy - 2, { color: e.color, w: 1.6 }); pg.text(lx + 12, yy, e.label, { size: 6.5, max: lw - 12 }); });
+    }
     if (c.xLabel) pg.text(px + pw / 2, y + h - 3, c.xLabel, { align: 'c', size: 7, color: MUTED });
     if (c.yLabel) pg.vtext(x + 9, py + ph / 2, c.yLabel, { size: 7 });
   }
@@ -215,7 +220,7 @@ const ReportPDF = (() => {
     if (r.table && r.table.rows) {
       const t = r.table, n = t.head.length, ws = t.widths || t.head.map(() => 1), sw = ws.reduce((a, b) => a + b, 0), TW = PW - 2 * M;
       const xs = []; let acc = M; ws.forEach(v => { xs.push(acc); acc += TW * v / sw; }); xs.push(M + TW);
-      const blocksH = (r.blocks || []).reduce((a, b) => a + 14 + 10 * Math.min(4, b.lines.length), 0);
+      const blocksH = (r.blocks || []).reduce((a, b) => a + 14 + 10 * Math.min(b.max || 4, b.lines.length), 0);
       const room = Math.max(3, Math.min(t.maxRows || 15, Math.floor((footTop - y - blocksH - 34) / 11)));
       let rows = t.rows, more = t.more || '';
       if (rows.length > room) { more = (rows.length - room + 1) + ' more run(s) are in the CSV file.' + (more ? ' ' + more : ''); rows = rows.slice(0, room - 1); }
@@ -236,7 +241,7 @@ const ReportPDF = (() => {
     for (const b of r.blocks || []) {
       if (y > footTop - 20) break;
       pg.text(M, y, b.title, { size: 8.5, bold: true }); y += 10;
-      for (const l of b.lines.slice(0, 4)) { for (const w of wrap(l, PW - 2 * M, 7.5).slice(0, 2)) { if (y > footTop - 4) break; pg.text(M, y, w, { size: 7.5 }); y += 9.5; } }
+      for (const l of b.lines.slice(0, b.max || 4)) { for (const w of wrap(l, PW - 2 * M, 7.5).slice(0, 2)) { if (y > footTop - 4) break; pg.text(M, y, w, { size: 7.5 }); y += 9.5; } }
       y += 4;
     }
     // citation and footer at the bottom of the page
