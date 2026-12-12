@@ -1,0 +1,78 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:02.480
+Welcome to CLRP Solver.
+
+2
+00:00:02.560 --> 00:00:06.320
+It decides which depots to open and how the vehicles leave them,
+
+3
+00:00:06.400 --> 00:00:10.400
+so that the total cost of depots and routes is as low as possible.
+
+4
+00:00:10.640 --> 00:00:12.160
+Everything runs in your browser.
+
+5
+00:00:12.400 --> 00:00:14.560
+Choose an instance from the example cards,
+
+6
+00:00:14.680 --> 00:00:18.080
+or upload your own .dat or .json file.
+
+7
+00:00:18.160 --> 00:00:21.280
+In Quick start, one recommended setting is ready;
+
+8
+00:00:21.360 --> 00:00:25.760
+Expert mode lets you choose the heuristic, the operators and the parameters.
+
+9
+00:00:26.000 --> 00:00:27.400
+Then press Run.
+
+10
+00:00:27.680 --> 00:00:29.600
+The results list every seed,
+
+11
+00:00:29.640 --> 00:00:31.280
+the gap to the best-known solution
+
+12
+00:00:31.440 --> 00:00:33.280
+and the convergence of the search,
+
+13
+00:00:33.360 --> 00:00:35.760
+and the routes of the best run replay on the map.
+
+14
+00:00:36.240 --> 00:00:37.600
+For small instances,
+
+15
+00:00:37.680 --> 00:00:41.840
+Solve exactly builds a mixed-integer model and HiGHS proves the optimum.
+
+16
+00:00:42.320 --> 00:00:46.200
+You can also download the model and solve it with Gurobi or CPLEX.
+
+17
+00:00:46.480 --> 00:00:50.000
+Download the results as a CSV file or a PDF report,
+
+18
+00:00:50.040 --> 00:00:51.280
+and copy the citation.
+
+19
+00:00:51.840 --> 00:00:55.520
+CLRP Solver, at michelecedolin.com.
+
