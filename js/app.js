@@ -150,7 +150,7 @@
     const seeds = Array.from({ length: r.seeds }, (_, i) => r.seed0 + i);
     return { instance: state.inst.id, fam: state.inst.family, file: state.inst.file, custom: state.custom, heuristic: hid, local_search: ls, neighborhoods: nb, operators: ls === 'none' ? [] : state.ops.slice(), time_limit: T, checkpoints: ck, params: own, seeds, workers: Math.min(r.w, r.seeds) };
   }
-  function setRunning(on) { $('run').disabled = on; $('cancel').disabled = !on; ['inst-sel', 'heur-sel', 'ls-sel', 'preset-sel', 'op-add', 'seed0', 'nseeds', 'tlim', 'nwork'].forEach(id => $(id).disabled = on); }
+  function setRunning(on) { $('run').disabled = on; $('cancel').disabled = !on; ['try-ex', 'inst-sel', 'heur-sel', 'ls-sel', 'preset-sel', 'op-add', 'seed0', 'nseeds', 'tlim', 'nwork'].forEach(id => $(id).disabled = on); }
   // Anonymous usage count (GoatCounter): only the event name is sent, never instances, settings or results.
   function track(name) { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: name, title: name, event: true }); } catch (e) { /* counting is optional */ } }
 
@@ -168,6 +168,20 @@
       state.wall = (performance.now() - t0) / 1000; $('status').textContent = `Finished in ${state.wall.toFixed(1)} s`;
     } catch (e) { $('run-err').textContent = 'The run stopped: ' + (e.message || e); }
     state.running = null; setRunning(false); renderResults();
+  };
+  /* "Try an example": a small instance, the recommended setting, 3 seeds of 2 s, then the replay of the best routes */
+  $('try-ex').onclick = async () => {
+    if (state.running) return;
+    const ex = 'coord20-5-1'; if (!byId[ex]) return;
+    if (document.body.classList.contains('quick')) setMode('quick', true);
+    else { $('heur-sel').value = QUICK.heuristic; $('heur-sel').onchange(); $('ls-sel').value = QUICK.ls; state.ops = PRESET[QUICK.preset].operators.slice(); lsCard(); renderOps(); }
+    const builtin = document.querySelector('input[name=isrc][value=builtin]'); if (builtin && !builtin.checked) { builtin.checked = true; $('inst-builtin').hidden = false; $('inst-upload').hidden = true; }
+    $('inst-sel').value = ex; await loadBuiltin(ex);
+    $('seed0').value = 1; $('nseeds').value = 3; $('tlim').value = 2; $('nwork').value = Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 2) - 1)); updateEst();
+    autoplayNext = true;
+    await $('run').onclick();
+    autoplayNext = false;
+    const box = $('route-chart'); if (box && box.scrollIntoView) box.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
   $('cancel').onclick = () => { if (state.running) { state.running.cancel(); $('status').textContent = 'Cancelled.'; } };
 
@@ -189,8 +203,24 @@
   function drawRoutes() {
     const seed = +$('route-seed').value, r = state.results.find(x => x.seed === seed); if (!r || !r.solution) { $('route-chart').innerHTML = ''; $('route-info').textContent = ''; return; }
     const s = r.solution, c = s.objective_components || {}; $('route-info').textContent = `cost ${num(s.objective, 2)} = opening ${num(c.opening, 2)} + vehicles ${num(c.vehicle, 2)} + routing ${num(c.routing, 2)} · ${s.open_depots.length} open depot(s) · ${s.routes.length} route(s)`;
-    Charts.routes($('route-chart'), state.inst, s);
+    const T = Charts.routes($('route-chart'), state.inst, s);
+    if (!player) return;
+    /* route replay (route-player.js): all vehicles leave their depots together and drive at the same speed */
+    const tl = RoutePlayer.timeline(s.routes.map((q, i) => ({ pts: [state.inst.dep[q.depot]].concat(q.customers.map(c => state.inst.cus[c])).map(p => [p[0], p[1]]),
+      close: true, color: Charts.COLORS[i % Charts.COLORS.length], label: 'route ' + (i + 1), ids: [null].concat(q.customers.map(c => c + 1)) })));
+    drawFrame = RoutePlayer.svgLayer($('route-chart').querySelector('svg'), T.X, T.Y);
+    if (autoplayNext && !$('run').disabled) { autoplayNext = false; player.load(tl, 0); setTimeout(() => player.play(true), 300); } else player.load(tl);
   }
+  /* the replay bar under the routes; the clock is the distance driven in map units, so the caption shows the customers served */
+  let drawFrame = null, autoplayNext = false;
+  const player = window.RoutePlayer ? RoutePlayer.controls($('route-play'), {
+    onFrame: (t, f, atEnd) => { if (drawFrame) drawFrame(f, atEnd); },
+    caption: (f, tl) => {
+      let c = f.served + ' of ' + tl.customers + ' customers served';
+      const e = f.last; if (e && !f.atEnd) c += ' · ' + (e.kind === 'return' ? e.route.label + ' back at its depot' : 'customer ' + e.route.ids[e.i] + ' reached by ' + e.route.label);
+      return f.atEnd ? c + ' · all routes complete' : c;
+    },
+  }) : null;
   $('route-seed').onchange = drawRoutes;
 
   // ---------- downloads

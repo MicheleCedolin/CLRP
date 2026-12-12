@@ -44,11 +44,12 @@ const Charts = (() => {
     const W = 760, H = 460, P = 26, T = plane(inst, W, H, P); const open = new Set(sol.open_depots); let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Routes of the best run">`;
     sol.routes.forEach((r, i) => {
       const col = COLORS[i % COLORS.length], d = inst.dep[r.depot], pts = [d].concat(r.customers.map(c => inst.cus[c]), [d]);
-      s += `<polyline points="${pts.map(p => T.X(p[0]).toFixed(1) + ',' + T.Y(p[1]).toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="1.8" stroke-linejoin="round"><title>route ${i + 1}: depot ${r.depot + 1}, ${r.customers.length} customers, load ${num(r.load)}, cost ${num(r.cost, 2)}</title></polyline>`;
+      s += `<polyline points="${pts.map(p => T.X(p[0]).toFixed(1) + ',' + T.Y(p[1]).toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="1.8" stroke-linejoin="round" class="rp-static"><title>route ${i + 1}: depot ${r.depot + 1}, ${r.customers.length} customers, load ${num(r.load)}, cost ${num(r.cost, 2)}</title></polyline>`;
     });
-    sol.routes.forEach((r, i) => { const col = COLORS[i % COLORS.length]; for (const c of r.customers) { const p = inst.cus[c]; s += `<circle cx="${T.X(p[0]).toFixed(1)}" cy="${T.Y(p[1]).toFixed(1)}" r="3.6" fill="${col}"><title>customer ${c + 1}, demand ${p[2]}</title></circle>`; } });
+    sol.routes.forEach((r, i) => { const col = COLORS[i % COLORS.length]; for (const c of r.customers) { const p = inst.cus[c]; s += `<circle cx="${T.X(p[0]).toFixed(1)}" cy="${T.Y(p[1]).toFixed(1)}" r="3.6" fill="${col}" class="rp-static"><title>customer ${c + 1}, demand ${p[2]}</title></circle>`; } });
     inst.dep.forEach((d, k) => { const o = open.has(k); s += `<rect x="${(T.X(d[0]) - 7).toFixed(1)}" y="${(T.Y(d[1]) - 7).toFixed(1)}" width="14" height="14" fill="${o ? 'var(--depot)' : 'var(--card)'}" stroke="var(--depot)" stroke-width="1.6"><title>depot ${k + 1} (${o ? 'open' : 'closed'}): capacity ${inst.dcap[k]}, opening cost ${inst.dopen[k]}</title></rect>`; });
     el.innerHTML = s + '</svg>';
+    return T;                                        // the map's scale, for the route replay (route-player.js)
   }
   // convergence: best-so-far cost against time, one line per seed, best seed highlighted
   function convergence(el, results, bks, T_end) {
