@@ -14,6 +14,10 @@
   // ---------- 1. instance
   const GROUPS = [['P20', 'P set, 20 customers (Prodhon)'], ['P50', 'P set, 50 customers'], ['P100', 'P set, 100 customers'], ['P200', 'P set, 200 customers'], ['B', 'B set (Christofides, Gaspelle, Min, Das, Perl)'], ['T', 'T set (Tuzun and Burke)']];
   $('inst-sel').innerHTML = GROUPS.map(([g, t]) => `<optgroup label="${esc(t)}">` + manifest.filter(o => o.group === g).map(o => `<option value="${o.id}">${esc(o.label || o.id)} — ${o.n} customers, ${o.m} depots</option>`).join('') + '</optgroup>').join('');
+  // benchmark cards and table (js/fam-picker.js); they set #inst-sel, whose change event loads the instance
+  const picker = window.FamPicker ? FamPicker.mount({ select: $('inst-sel'), mount: $('inst-picker'),
+    sets: [{ id: 'P', title: 'P set (Prodhon)', cite: 'Prins, Prodhon and Wolfler Calvo 2006' }, { id: 'T', title: 'T set (Tuzun and Burke)', cite: 'Tuzun and Burke 1999' }, { id: 'B', title: 'B set (Barreto)', cite: 'Barreto et al. 2007' }],
+    items: manifest.map(o => ({ value: o.id, name: o.label || o.id, title: o.id, set: o.family, n: o.n, m: o.m, bks: o.bks })) }) : { refresh() {} };
   function parseDat(text) {                       // same block layout as the benchmark files: blank-line separated blocks
     const blocks = []; let cur = [];
     for (const l of text.split(/\r?\n/)) { if (l.trim() === '') { if (cur.length) { blocks.push(cur); cur = []; } } else cur.push(l); }
@@ -180,7 +184,7 @@
     if (document.body.classList.contains('quick')) setMode('quick', true);
     else { $('heur-sel').value = QUICK.heuristic; $('heur-sel').onchange(); $('ls-sel').value = QUICK.ls; state.ops = PRESET[QUICK.preset].operators.slice(); lsCard(); renderOps(); }
     const builtin = document.querySelector('input[name=isrc][value=builtin]'); if (builtin && !builtin.checked) { builtin.checked = true; $('inst-builtin').hidden = false; $('inst-upload').hidden = true; }
-    $('inst-sel').value = ex; await loadBuiltin(ex);
+    $('inst-sel').value = ex; picker.refresh(); await loadBuiltin(ex);
     $('seed0').value = 1; $('nseeds').value = 3; $('tlim').value = 2; $('nwork').value = Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 2) - 1)); updateEst();
     autoplayNext = true;
     await $('run').onclick();
@@ -264,6 +268,6 @@
   $('mode-quick').onclick = () => setMode('quick'); $('mode-expert').onclick = () => setMode('expert');
   { const q = new URLSearchParams(location.search).get('h'); let m = 'quick'; try { m = localStorage.getItem('clrp-mode') || 'quick'; } catch (e) { /* storage not available */ }
     if (q && H[q]) { setMode('expert', true); $('heur-sel').value = q; $('heur-sel').onchange(); } else setMode(m === 'expert' ? 'expert' : 'quick', true); }  // ?h=… is the link from the Learn page
-  await loadBuiltin('coord20-5-1'); $('inst-sel').value = 'coord20-5-1'; updateEst();
+  await loadBuiltin('coord20-5-1'); $('inst-sel').value = 'coord20-5-1'; picker.refresh(); updateEst();
   window.CLRP = { state, buildSpec, catalog, manifest };
 })();
