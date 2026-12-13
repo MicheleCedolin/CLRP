@@ -9,6 +9,16 @@ authors:
 repository-code: "https://github.com/MicheleCedolin/CLRP"
 url: "https://michelecedolin.com/CLRP/"
 license: MIT
+version: 1.0.0
+doi: 10.5281/zenodo.25152397
+date-released: 2026-12-13
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25152397
+    description: "Concept DOI: all versions of CLRP Solver"
+  - type: doi
+    value: 10.5281/zenodo.25152398
+    description: "Version 1.0.0"
 keywords:
   - capacitated location-routing problem
   - location-routing

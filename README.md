@@ -60,14 +60,16 @@ operating systems have not been tested.
   application kit (version in `catalog.json`, field `kit_version`); `tools/make_literature.py` regenerates the two
   literature files. After a change run the three tests above.
 
-## How to cite (prepared, switched off)
+## How to cite box
 
-Both pages contain a hidden "How to cite" box. It is filled from `data/cite.json` and appears only when `"show"` is `true`.
-Before switching it on: archive a release (for example on Zenodo), then write the DOI and the version into `data/cite.json`.
+Both pages show a "How to cite" box, filled from `data/cite.json` (it appears when `"show"` is `true`). After each Zenodo release,
+keep `version` and `doi` there in step with `CITATION.cff`, then run `node tools/build_sw.mjs`.
 
 ## How to cite
 
-> Cedolin, M. (2026). *CLRP Solver: capacitated location-routing heuristics in the browser* [Web application]. https://github.com/MicheleCedolin/CLRP
+> Cedolin, M. (2026). *CLRP Solver: capacitated location-routing heuristics in the browser* (version 1.0.0) [Software]. Zenodo. https://doi.org/10.5281/zenodo.25152397
+
+The DOI above stands for all versions and always resolves to the latest one; version 1.0.0 is https://doi.org/10.5281/zenodo.25152398.
 
 GitHub's "Cite this repository" button gives the same reference as BibTeX or APA, generated from [`CITATION.cff`](CITATION.cff).
 
