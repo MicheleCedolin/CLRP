@@ -14,6 +14,8 @@ Web Worker pool inside the visitor's browser; no instance data is sent to a serv
 
 Since release 1.1.0 the repository also contains [`cpp/`](cpp/), an open-source command-line C++ re-implementation of the engine (heuristics, local search, depot layers, statistics, HPC and irace scripts). **It is not the source code of `wasm/clrp.wasm`**: the original source of the web engine was lost, so the code was rebuilt, and its random streams and report format differ. What was checked and what was not is listed in [`cpp/LIMITATIONS.md`](cpp/LIMITATIONS.md); a distribution check against the web engine, with the script to repeat it, is in [`cpp/validation/`](cpp/validation/VALIDATION.md).
 
+Since release 1.2.0 the folder [`engine/`](engine/README.md) holds C++ source from which the web engine can be rebuilt. A WebAssembly build of it gives the same results as `wasm/clrp.wasm`, run for run, on the test in `engine/tests/` (4 instances, 7 heuristic settings, 2 seeds); a rebuilt module is not byte-identical to the shipped one. Use `engine/` when results must match the web application.
+
 ## Layout
 
 ```
@@ -25,6 +27,7 @@ wasm/clrp.wasm                engine, wasm32-wasi
 data/                         instances, catalog (heuristics, operators, parameters), literature, learn_map
 tools/make_literature.py      writes data/literature.json and data/learn_map.json
 tests/                        headless-browser and Node tests (not deployed)
+engine/                       C++ source from which wasm/clrp.wasm can be rebuilt, build scripts, native vs wasm test (not deployed)
 cpp/                          command-line C++ re-implementation of the engine (not deployed; not the source of wasm/clrp.wasm, see cpp/LIMITATIONS.md)
 .github/workflows/pages.yml   deploys the site to GitHub Pages
 ```
@@ -70,7 +73,7 @@ keep `version` and `doi` there in step with `CITATION.cff`, then run `node tools
 
 ## How to cite
 
-> Cedolin, M. (2026). *CLRP Solver: capacitated location-routing heuristics in the browser* (version 1.1.0) [Software]. Zenodo. https://doi.org/10.5281/zenodo.25152397
+> Cedolin, M. (2026). *CLRP Solver: capacitated location-routing heuristics in the browser* (version 1.2.0) [Software]. Zenodo. https://doi.org/10.5281/zenodo.25152397
 
 The DOI above stands for all versions and always resolves to the latest one. The DOI of each version is listed on the Zenodo record; version 1.0.0 is https://doi.org/10.5281/zenodo.25152398 and version 1.1.0 is https://doi.org/10.5281/zenodo.25153918.
 
