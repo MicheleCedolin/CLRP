@@ -1,0 +1,1 @@
+ga_elite >= ga_pop

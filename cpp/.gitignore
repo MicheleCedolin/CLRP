@@ -1,0 +1,7 @@
+stageA_test
+clrp_run
+clrp_report
+fastls_test
+fastrepair_test
+out/
+*.o

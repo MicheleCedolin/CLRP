@@ -1,0 +1,2 @@
+alns_iters alns_destroy_frac alns_reaction alns_cooling
+2500 0.2 0.2 0.997

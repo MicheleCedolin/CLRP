@@ -1,0 +1,2 @@
+ig_iters ig_destroy_frac ig_accept_frac
+2500 0.15 0

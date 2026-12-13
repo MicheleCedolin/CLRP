@@ -1,0 +1,2 @@
+ta_iters ta_threshold_frac ta_decay
+5000 0.03 0.999

@@ -1,0 +1,23 @@
+#!/bin/bash
+#$ -S /bin/bash
+#$ -cwd
+#$ -V
+#$ -N CLRP_CAMP
+#$ -pe smp 15
+#$ -j y
+#$ -o campaign_sge_$JOB_ID.log
+# Campaign of ONE family (18 methods x instances x 30 seeds, arms off+adaptive) with default or tuned hyper-parameters on one node (15 slots):
+#   KIT=/path/CLRP FAMILY=P HPSET=default|tuned OUT=$HOME/clrp_runs [ARM=both] [SEEDS=1-30] qsub irace/run_campaign.sge
+# HPSET=tuned reads irace/hp_tuned_<FAMILY>.txt (apply_tuned.py).  Output: $OUT/<FAMILY>_<HPSET>/ (per-job folders) and .../merged/ (clrp_report merge) + provenance.txt.
+cd "${SGE_O_WORKDIR:-$PWD}" || exit 1
+HERE=$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" 2>/dev/null && pwd); [ -x "$HERE/run_irace.sh" ] || HERE=$PWD/irace; ROOT=$(cd "$HERE/.." && pwd)
+: "${KIT:?KIT not set}" "${FAMILY:?FAMILY not set}"; HPSET=${HPSET:-default}; OUTR=${OUT:-$HOME/clrp_runs}; ARM=${ARM:-both}; SEEDS=${SEEDS:-1-30}; PAR=${NSLOTS:-15}
+O=$OUTR/${FAMILY}_$HPSET; mkdir -p "$O"
+unset HP_FILE
+if [ "$HPSET" = tuned ]; then export HP_FILE=$HERE/hp_tuned_$FAMILY.txt; [ -f "$HP_FILE" ] || { echo "$HP_FILE missing: run apply_tuned.py --family $FAMILY first"; exit 2; }; cp "$HP_FILE" "$O/hp_file.txt"; fi
+{ echo "date: $(date -u +%FT%TZ)"; echo "host: $(hostname)  job: ${JOB_ID:-none}  slots: $PAR"; echo "family: $FAMILY  hpset: $HPSET  arm: $ARM  seeds: $SEEDS  time scale: 1"
+  echo "clrp_run sha256: $(sha256sum "$ROOT/clrp_run" | cut -d' ' -f1)"; echo "hp file: ${HP_FILE:-none (defaults of clrp_run --hp-list)}"; echo "load at start: $(uptime)"; } > "$O/provenance.txt"
+export OMP_NUM_THREADS=1
+"$ROOT/campaign_cpp_hpc.sh" "$KIT" "$O" "$FAMILY" "$ARM" "$SEEDS" "$PAR" 1
+"$ROOT/clrp_report" merge "$O" "$O/merged" | tail -5
+echo "done $(date -u +%FT%TZ)" | tee -a "$O/provenance.txt"
