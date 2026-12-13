@@ -2,14 +2,33 @@
   "upload_type": "software",
   "title": "CLRP Solver: capacitated location-routing heuristics in the browser",
   "creators": [
-    { "name": "Cedolin, Michele", "orcid": "0000-0003-2397-0010" }
+    {
+      "name": "Cedolin, Michele",
+      "orcid": "0000-0003-2397-0010"
+    }
   ],
-  "description": "<p>CLRP Solver is a free web application for the capacitated location-routing problem (CLRP) that runs entirely in the browser, with nothing to install and nothing uploaded. It offers 18 heuristics and 18 local-search operators (C++ compiled to WebAssembly), 79 built-in benchmark instances (P, B and T sets) with best known values, an exact solver for small instances (HiGHS, WebAssembly), route and convergence views, and an installable offline app. The Learn page explains the model, the operators and the literature with referenced sources.</p><p>Live version: <a href=\"https://michelecedolin.com/CLRP/\">michelecedolin.com/CLRP</a>. This record contains the web application and its compiled WebAssembly engine.</p>",
+  "description": "<p>CLRP Solver is a free web application for the capacitated location-routing problem (CLRP) that runs entirely in the browser, with nothing to install and nothing uploaded. It offers 18 heuristics and 18 local-search operators (C++ compiled to WebAssembly), 79 built-in benchmark instances (P, B and T sets) with best known values, an exact solver for small instances (HiGHS, WebAssembly), route and convergence views, and an installable offline app. The Learn page explains the model, the operators and the literature with referenced sources.</p><p>Live version: <a href=\"https://michelecedolin.com/CLRP/\">michelecedolin.com/CLRP</a>. This record contains the web application and its compiled WebAssembly engine.</p><p>Version 1.1.0 adds the folder <code>cpp/</code>: an open-source command-line C++ re-implementation of the engine (18 heuristics, local search, depot layers, statistics, HPC and irace scripts) with a distribution check against the web engine. <strong>It is not the source code of the shipped WebAssembly module</strong>, whose original source was lost; random streams and report format differ, twelve of the 18 heuristics were not compared with the web engine, irace was not run, and the depot layers could not be compared. All limitations are listed in <code>cpp/LIMITATIONS.md</code>.</p>",
   "license": "MIT",
   "notes": "Code and text: MIT licence. Bundled third-party components keep their licences: HiGHS and highs-js (MIT), the Libre Baskerville font (SIL OFL 1.1) and the toolchain runtime inside the WebAssembly module (LLVM libc++, Apache-2.0 with LLVM exceptions; wasi-libc, MIT and related permissive licences). The bundled benchmark instances (P, B and T sets) and the best known values come from the published work of other researchers and are not covered by the MIT licence; see data/DATA_NOTICE.md and THIRD_PARTY_NOTICES.md.",
-  "keywords": ["capacitated location-routing problem", "location-routing", "metaheuristics", "combinatorial optimization", "WebAssembly", "education"],
+  "keywords": [
+    "capacitated location-routing problem",
+    "location-routing",
+    "metaheuristics",
+    "combinatorial optimization",
+    "WebAssembly",
+    "education"
+  ],
   "related_identifiers": [
-    { "identifier": "https://michelecedolin.com/CLRP/", "relation": "isDocumentedBy", "resource_type": "other" },
-    { "identifier": "10.1007/s10288-006-0001-9", "relation": "references", "scheme": "doi", "resource_type": "publication-article" }
+    {
+      "identifier": "https://michelecedolin.com/CLRP/",
+      "relation": "isDocumentedBy",
+      "resource_type": "other"
+    },
+    {
+      "identifier": "10.1007/s10288-006-0001-9",
+      "relation": "references",
+      "scheme": "doi",
+      "resource_type": "publication-article"
+    }
   ]
 }

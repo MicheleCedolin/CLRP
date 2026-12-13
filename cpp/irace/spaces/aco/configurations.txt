@@ -1,0 +1,2 @@
+aco_ants aco_iterations aco_alpha aco_beta aco_evap aco_q
+24 200 1 2 0.2 100

@@ -12,6 +12,8 @@ A static web site with two pages:
 The solver is the C++ engine of the CLRP lab application compiled to WebAssembly (`wasm/clrp.wasm`). It runs in a
 Web Worker pool inside the visitor's browser; no instance data is sent to a server (the live page only reports a few anonymous counts, such as page opened, run started, run finished and file downloaded, to GoatCounter).
 
+Since release 1.1.0 the repository also contains [`cpp/`](cpp/), an open-source command-line C++ re-implementation of the engine (heuristics, local search, depot layers, statistics, HPC and irace scripts). **It is not the source code of `wasm/clrp.wasm`**: the original source of the web engine was lost, so the code was rebuilt, and its random streams and report format differ. What was checked and what was not is listed in [`cpp/LIMITATIONS.md`](cpp/LIMITATIONS.md); a distribution check against the web engine, with the script to repeat it, is in [`cpp/validation/`](cpp/validation/VALIDATION.md).
+
 ## Layout
 
 ```
@@ -23,6 +25,7 @@ wasm/clrp.wasm                engine, wasm32-wasi
 data/                         instances, catalog (heuristics, operators, parameters), literature, learn_map
 tools/make_literature.py      writes data/literature.json and data/learn_map.json
 tests/                        headless-browser and Node tests (not deployed)
+cpp/                          command-line C++ re-implementation of the engine (not deployed; not the source of wasm/clrp.wasm, see cpp/LIMITATIONS.md)
 .github/workflows/pages.yml   deploys the site to GitHub Pages
 ```
 
@@ -67,9 +70,9 @@ keep `version` and `doi` there in step with `CITATION.cff`, then run `node tools
 
 ## How to cite
 
-> Cedolin, M. (2026). *CLRP Solver: capacitated location-routing heuristics in the browser* (version 1.0.0) [Software]. Zenodo. https://doi.org/10.5281/zenodo.25152397
+> Cedolin, M. (2026). *CLRP Solver: capacitated location-routing heuristics in the browser* (version 1.1.0) [Software]. Zenodo. https://doi.org/10.5281/zenodo.25152397
 
-The DOI above stands for all versions and always resolves to the latest one; version 1.0.0 is https://doi.org/10.5281/zenodo.25152398.
+The DOI above stands for all versions and always resolves to the latest one. The DOI of each version is listed on the Zenodo record; version 1.0.0 is https://doi.org/10.5281/zenodo.25152398.
 
 GitHub's "Cite this repository" button gives the same reference as BibTeX or APA, generated from [`CITATION.cff`](CITATION.cff).
 

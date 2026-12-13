@@ -1,0 +1,2 @@
+brkga_pop brkga_generations brkga_elite_frac brkga_mutant_frac brkga_rho
+40 250 0.2 0.1 0.7

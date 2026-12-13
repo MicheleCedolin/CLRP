@@ -1,0 +1,2 @@
+ga_pop ga_generations ga_mutation ga_elite
+30 200 0.25 2

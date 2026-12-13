@@ -1,0 +1,2 @@
+tabu_iters tabu_tenure tabu_candidates
+1200 25 30

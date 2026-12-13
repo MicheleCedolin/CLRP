@@ -1,0 +1,2 @@
+sa_iters sa_t0_factor sa_cooling sa_reheat
+4000 0.08 0.995 0.35

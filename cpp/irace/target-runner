@@ -1,0 +1,43 @@
+#!/bin/bash
+# irace target-runner for clrp_run (family-wise tuning of one heuristic).
+#   irace calls:  target-runner <config-id> <instance-id> <seed> <instance> --name value ...        (no capping; the instance is an instance_id of the kit)
+#   prints ONE number: cost = gap % to reference_best_in_runner (lower = better); infeasible / failed run -> PENALTY.
+# Environment (set by run_irace.sh): CLRP_HEUR (the heuristic), CLRP_KIT (folder with data/ and reference/), CLRP_BIN (clrp_run), CLRP_TUNE_SCALE (default 1.0),
+#   TRLOG (optional experiment log), CLRP_TMP (scratch directory), CLRP_PENALTY (default 1000), CLRP_FAST (1 = --fast-ls 1 --fast-repair 1, default).
+# Budget of every evaluation = CLRP_TUNE_SCALE x campaign budget of the instance size (n < 32: 10 s, < 71: 20 s, < 141: 50 s, else 100 s), wall clock, single thread.
+# Extra switches of the optional modes of gen_params.py:  --ls_cfg <descent>/<preset>  (hp+ls),  --op_<name> 0|1  (hp+ops, first-improvement descent over the chosen operators).
+HERE=$(cd "$(dirname "$0")" && pwd)
+BIN=${CLRP_BIN:-$HERE/../clrp_run}; KIT=${CLRP_KIT:?CLRP_KIT not set}; H=${CLRP_HEUR:?CLRP_HEUR not set}; SC=${CLRP_TUNE_SCALE:-1}; PEN=${CLRP_PENALTY:-1000}; FAST=${CLRP_FAST:-1}
+[ $# -ge 4 ] || { echo "usage: target-runner CONFIG_ID INSTANCE_ID SEED INSTANCE [--name value ...]" >&2; exit 2; }
+CID=$1; IID=$2; SEED=$3; INST=$4; shift 4
+INST=${INST##*/}; INST=${INST%.dat}   # irace may prefix trainInstancesDir to the instance string
+[ -x "$BIN" ] || { echo "target-runner: $BIN not found (build: make)" >&2; exit 1; }
+hp=""; ls_extra=(); ops=(); ops_seen=0
+while [ $# -ge 2 ]; do
+  case "$1" in
+    --ls_cfg) ls_extra=(--local-search "${2%%/*}" --neighborhoods "${2#*/}");;
+    --op_*)   ops_seen=1; [ "$2" = "1" ] && ops+=("${1#--op_}");;
+    --*)      hp="${hp:+$hp,}${1#--}=$2";;
+  esac
+  shift 2
+done
+if [ $ops_seen = 1 ]; then [ ${#ops[@]} -gt 0 ] || { echo "$PEN"; exit 0; }; ls_extra=(--local-search first --neighborhoods "$(IFS=,; echo "${ops[*]}")"); fi
+dat=$(ls "$KIT"/data/*/"$INST.dat" 2>/dev/null | head -1); [ -n "$dat" ] || { echo "target-runner: no data file for instance $INST under $KIT/data" >&2; exit 1; }
+n=$(awk 'NR==1{print int($1); exit}' "$dat")
+T=$(awk -v n="$n" -v sc="$SC" 'BEGIN{t=(n<32?10:(n<71?20:(n<141?50:100)))*sc; if (t<0.05) t=0.05; printf "%.3f", t}')
+TMP=${CLRP_TMP:-${TMPDIR:-/tmp}}/clrp_irace_$$_${CID}_${IID}; mkdir -p "$TMP" || exit 1
+trap 'rm -rf "$TMP"' EXIT
+SEED=$(( SEED % 2147483647 ))
+"$BIN" --kit-root "$KIT" --instances "$INST" --heuristic "$H" --seeds "$SEED" --time-limit "$T" --fast-ls "$FAST" --fast-repair "$FAST" "${ls_extra[@]}" ${hp:+--hp "$hp"} --out "$TMP/s.csv" >"$TMP/log.txt" 2>&1
+rc=$?
+if [ $rc -ne 0 ] && [ ! -s "$TMP/s.csv" ]; then
+  if grep -q "bad hyper\|unknown hyper\|hp:" "$TMP/log.txt" 2>/dev/null; then echo "target-runner: clrp_run rejected the configuration ($CID): $(head -c 300 "$TMP/log.txt")" >&2; exit 1; fi
+  echo "target-runner: clrp_run failed (rc=$rc, config $CID, $INST): $(head -c 300 "$TMP/log.txt")" >&2; exit 1
+fi
+# summary.csv is RFC 4180; status, gap_pct and runtime_wall_s are plain numeric/identifier fields, a header lookup is enough
+cost=$(awk -F, -v pen="$PEN" 'NR==1{for(i=1;i<=NF;i++){if($i=="status")s=i; if($i=="gap_pct")g=i; if($i=="runtime_wall_s")w=i; if($i=="trials")tr=i}; next}
+  NR==2{ if ($s=="ok" && $g!="") printf "%.6f", $g; else printf "%s", pen; wall=$w; trials=$tr }
+  END{ printf "\t%s\t%s\n", wall, trials > "/dev/stderr" }' "$TMP/s.csv" 2>"$TMP/aux.txt")
+[ -n "$cost" ] || cost=$PEN
+if [ -n "${TRLOG:-}" ]; then echo "$CID $IID $SEED $INST $T $cost $(tr '\t\n' '  ' < "$TMP/aux.txt")" >> "$TRLOG"; fi
+echo "$cost"

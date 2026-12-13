@@ -1,0 +1,1 @@
+multi-start local search repeats identical starts until the deadline (msls_starts has no effect in fixed_time)

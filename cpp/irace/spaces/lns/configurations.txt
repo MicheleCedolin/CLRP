@@ -1,0 +1,2 @@
+lns_iters lns_destroy_frac
+2500 0.2

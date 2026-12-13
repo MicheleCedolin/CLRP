@@ -1,0 +1,2 @@
+scatter_pool scatter_refset scatter_iters scatter_steps
+24 8 30 20

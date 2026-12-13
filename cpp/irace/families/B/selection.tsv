@@ -1,0 +1,14 @@
+instance	n	m	budget_s	role
+coordChrist100	100	10	50	train
+coordChrist50	50	5	20	test
+coordChrist75	75	10	50	test
+coordDas150	150	10	100	train
+coordDas88	88	8	50	test
+coordGaspelle	21	5	10	train
+coordGaspelle2	22	5	10	test
+coordGaspelle3	29	5	10	test
+coordGaspelle4	32	5	20	test
+coordGaspelle5	32	5	20	test
+coordGaspelle6	36	5	20	train
+coordMin134	134	8	50	test
+coordMin27	27	5	10	test

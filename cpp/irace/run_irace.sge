@@ -1,0 +1,15 @@
+#!/bin/bash
+#$ -S /bin/bash
+#$ -cwd
+#$ -V
+#$ -N CLRP_IRACE
+#$ -pe smp 15
+#$ -j y
+#$ -o irace_sge_$JOB_ID.log
+# One (family, heuristic) irace run on one node with 15 slots.  Variables are carried by -V:
+#   KIT=/path/CLRP FAMILY=P HEUR=ils [EXPERIMENTS=] [TUNE_SCALE=1.0] qsub irace/run_irace.sge
+cd "${SGE_O_WORKDIR:-$PWD}" || exit 1
+HERE=$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" 2>/dev/null && pwd); [ -x "$HERE/run_irace.sh" ] || HERE=$PWD/irace
+: "${KIT:?KIT not set}" "${FAMILY:?FAMILY not set}" "${HEUR:?HEUR not set}"
+echo "host $(hostname) | NSLOTS=${NSLOTS:-?} | job ${JOB_ID:-none} | family $FAMILY heuristic $HEUR | $(date)"; echo "load: $(uptime)"
+PARALLEL=${NSLOTS:-15} "$HERE/run_irace.sh" "$HEUR"

@@ -1,0 +1,2 @@
+de_pop de_iters de_f de_cr
+30 250 0.7 0.85
