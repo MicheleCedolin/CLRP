@@ -19,6 +19,9 @@ identifiers:
   - type: doi
     value: 10.5281/zenodo.25152398
     description: "Version 1.0.0"
+  - type: doi
+    value: 10.5281/zenodo.25153918
+    description: "Version 1.1.0"
 keywords:
   - capacitated location-routing problem
   - location-routing
