@@ -75,7 +75,7 @@ keep `version` and `doi` there in step with `CITATION.cff`, then run `node tools
 
 > Cedolin, M. (2026). *CLRP Solver: capacitated location-routing heuristics in the browser* (version 1.2.0) [Software]. Zenodo. https://doi.org/10.5281/zenodo.25152397
 
-The DOI above stands for all versions and always resolves to the latest one. The DOI of each version is listed on the Zenodo record; version 1.0.0 is https://doi.org/10.5281/zenodo.25152398 and version 1.1.0 is https://doi.org/10.5281/zenodo.25153918.
+The DOI above stands for all versions and always resolves to the latest one. The DOI of each version is listed on the Zenodo record; version 1.0.0 is https://doi.org/10.5281/zenodo.25152398, version 1.1.0 is https://doi.org/10.5281/zenodo.25153918 and version 1.2.0 is https://doi.org/10.5281/zenodo.25154129.
 
 GitHub's "Cite this repository" button gives the same reference as BibTeX or APA, generated from [`CITATION.cff`](CITATION.cff).
 
