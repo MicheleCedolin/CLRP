@@ -10,7 +10,7 @@
   const short = k => { const x = L[k]; return x ? `${fam(x.a)} (${x.y}${sfx(k)})` : k; };
   const cite = k => `<a href="#ref-${k}">${esc(short(k))}${L[k] && !L[k].read ? '†' : ''}</a>`;
   document.querySelectorAll('[data-ref]').forEach(s => { s.innerHTML = cite(s.dataset.ref); });
-  $('foot').textContent = 'CLRP Solver — engine ' + (cat.engine || '') + (cat.kit_version ? ' · data release ' + cat.kit_version : '');
+  $('foot').textContent = 'CLRP Solver ' + '1.2.0' + ' · engine ' + String(cat.engine || '').replace(/^.*engine\s*/i, '');
 
   // ---- problem figure
   const inst = man.find(o => o.id === ex.instance); Charts.routes($('fig-problem'), inst, ex);

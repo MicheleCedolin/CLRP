@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#1b1a17">
 </head>
 <body>
-<div class="fam-bar"><div class="fam-in"><a class="fam-home" href="https://michelecedolin.com/"><span class="fam-mono" aria-hidden="true">MC</span>Michele Cedolin</a><span class="fam-desk">Research software</span><div class="fam-apps" role="navigation" aria-label="Other tools"><a href="https://michelecedolin.com/VRP-Learn/">VRP Solver</a><a href="https://michelecedolin.com/LLRP/">LLRP Solver</a><a href="https://michelecedolin.com/forecast-studio/">Forecast Studio</a><a href="index.html" aria-current="page">CLRP Solver</a></div></div></div>
+<div class="fam-bar"><div class="fam-in"><a class="fam-home" href="https://michelecedolin.com/"><span class="fam-mono" aria-hidden="true">MC</span>Michele Cedolin</a><span class="fam-desk">Research software</span><div class="fam-apps" role="navigation" aria-label="Other tools"><a href="https://michelecedolin.com/VRP-Learn/">VRP Solver</a><a href="https://michelecedolin.com/VRP-Variants/">VRP Variants</a><a href="index.html" aria-current="page">CLRP Solver</a><a href="https://michelecedolin.com/LLRP/">LLRP Solver</a><a href="https://michelecedolin.com/forecast-studio/">Forecast Studio</a></div></div></div>
 <header class="top"><div class="wrap">
   <h1 class="fam-name"><svg class="fam-mark" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M7 16 L3.5 10 L9 7.5 Z"/><rect class="d" x="4.5" y="13.5" width="5" height="5"/><rect x="16" y="3.5" width="4.5" height="4.5"/><rect x="16" y="15.5" width="4.5" height="4.5"/></svg>CLRP Solver</h1>
   <nav><a href="index.html" aria-current="page">Solver</a><a href="learn.html">Learn</a><a href="guide.html">Guide</a></nav>
@@ -89,7 +89,7 @@
 </section>
 
 <section class="panel" id="p-res">
-  <h2><span class="num">5</span>Results</h2>
+  <h2><span class="num" id="res-num">5</span>Results</h2>
   <p class="muted" id="res-empty">No runs yet.</p>
   <div id="res" hidden>
     <div id="res-sum" class="info"></div>
@@ -106,12 +106,13 @@
 </section>
 
 <section class="panel" id="ex-card">
-  <h2><span class="num">6</span>Exact solution <span class="muted small">(mixed-integer model, solved with HiGHS in your browser)</span></h2>
+  <h2><span class="num" id="ex-num">6</span>Exact solution <span class="muted small">(mixed-integer model, solved with HiGHS in your browser)</span></h2>
   <p class="muted small">Solves the loaded instance exactly and proves how far a solution can be from the optimum. Every solution uses one set of depots, so the search splits into one multi-depot routing model per depot set: each set gets a lower bound (linear relaxation with rounded capacity cuts), sets whose bound is not below the best known cost are closed, and the others are solved as mixed-integer models with the depots fixed. The optimum is proven when every set is solved or closed. On the 20-customer P instances and the small B instances with 5 depots it took between 14 seconds and about 8 minutes on one processor core of our test machine (Node.js, same solver build); larger ones stop at the time limit with the best solution, a lower bound and the gap. <a href="learn.html#exact">Model and references</a>. Nothing is uploaded.</p>
   <div class="row">
     <div><label for="ex-secs">Time limit (s)</label> <input id="ex-secs" type="number" min="5" max="3600" value="600"></div>
     <label><input id="ex-warm" type="checkbox" checked> start from the best heuristic run above, if there is one</label>
   </div>
+  <p class="small" id="ex-expect">Most 20-customer examples are proven optimal within the default 10-minute limit (14 seconds to about 8 minutes on our test machine). If the time limit is reached, you keep the best solution found so far, with its lower bound and gap.</p>
   <div class="row"><button class="primary" id="ex-solve" type="button" disabled>Solve exactly</button><button id="ex-bound" type="button" disabled>Lower bound only</button><button id="ex-stop" type="button" disabled>Stop</button></div>
   <p class="muted small" id="ex-status" role="status" aria-live="polite"></p>
   <div class="info"><b>Best solution</b> <span id="ex-ub">–</span> · <b>lower bound</b> <span id="ex-lb">–</span> · <b>gap</b> <span id="ex-gap">–</span> · <b>depot sets</b> <span id="ex-sets">–</span> · <b>best heuristic run vs bound</b> <span id="ex-heur">–</span></div>

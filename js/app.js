@@ -1,5 +1,6 @@
 /* app.js -- Solver page of the CLRP site. */
 (async function () {
+  const APP_VERSION = '1.2.0';                                     // shown in the footer; keep equal to CHANGELOG.md and CITATION.cff
   const $ = id => document.getElementById(id), esc = Charts.esc, num = Charts.num;
   const toast = msg => { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); };
   let catalog, manifest;
@@ -312,14 +313,14 @@
   };
 
   // ---------- start
-  $('foot').textContent = 'CLRP Solver — ' + (/engine/i.test(catalog.engine || '') ? catalog.engine : 'engine ' + (catalog.engine || '')) + (catalog.kit_version ? ' · data release ' + catalog.kit_version : '');
+  $('foot').textContent = 'CLRP Solver ' + APP_VERSION + ' · engine ' + String(catalog.engine || '').replace(/^.*engine\s*/i, '');
   $('heur-sel').value = 'ils'; heurCard(); renderParams(); lsCard(); $('ls-sel').value = 'rvnd'; state.ops = PRESET.common5.operators.slice(); lsCard(); renderOps();
   // ---------- quick start / expert. Quick start hides steps 2 and 3 and runs one fixed, documented setting.
   const QUICK = { heuristic: 'ils', ls: 'rvnd', preset: 'common5', seeds: 3, tlim: 5 };   // provisional choice (the page default); to be confirmed by the benchmark runs
   const setMode = (m, keep) => {
     const quick = m === 'quick'; document.body.classList.toggle('quick', quick);
     $('mode-quick').setAttribute('aria-pressed', quick); $('mode-expert').setAttribute('aria-pressed', !quick);
-    $('run-num').textContent = quick ? '2' : '4'; $('quick-card').hidden = !quick;
+    $('run-num').textContent = quick ? '2' : '4'; $('res-num').textContent = quick ? '3' : '5'; $('ex-num').textContent = quick ? '4' : '6'; $('quick-card').hidden = !quick;
     $('mode-note').textContent = quick ? 'One recommended setting. Switch to Expert to choose the heuristic, the operators and the parameters.' : 'All 18 heuristics, 5 move-selection rules and 18 operators.';
     if (quick) {
       $('heur-sel').value = QUICK.heuristic; $('heur-sel').onchange(); $('ls-sel').value = QUICK.ls; state.ops = PRESET[QUICK.preset].operators.slice(); lsCard(); renderOps();

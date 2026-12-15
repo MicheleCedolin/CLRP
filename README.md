@@ -57,7 +57,7 @@ operating systems have not been tested.
 
 - **Time-limited runs depend on the device.** The number of iterations done in a time limit depends on the speed of the
   visitor's device, so costs can differ between devices. Runs without a time limit are deterministic for a seed.
-- **Depot layer `mip` is not offered:** the C++ engine has no MILP solver. Only `none` and `halving` are available.
+- **Depot layer `mip` is not offered in the heuristics:** the C++ engine has no MILP solver, so its depot layer offers only `none` and `halving`. Exact solutions come from the separate exact section of the Solver page (HiGHS in the browser).
 - **BKS values are published snapshots,** not certified optima; negative gaps are possible. For the P set, distances are x100 and rounded up
   as stated by the creators of the set (Prins et al. 2007); see `data/DATA_NOTICE.md`.
 - **Data and licence.** The licence of the code does not cover the instance data and reference values; see
