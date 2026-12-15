@@ -8,7 +8,7 @@ namespace clrp {
 constexpr double LS_EPS = 1e-10;
 // deadlines: negative = None
 inline bool dl_on(double deadline) { return deadline > 0; }                       // Python: `if deadline and ...`
-inline bool dl_hit(double deadline) { return deadline > 0 && perf() >= deadline; }
+inline bool dl_hit(double deadline) { return STOPPED || (deadline > 0 && perf() >= deadline); }
 
 struct LsResult { Solution sol; double z; int moves; };
 

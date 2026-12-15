@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.0 (not released yet)
+
+- Engine 0.4.0: new depot layer `dls` (depot-set descent) and `--stop-at-reference`; see README, section
+  "Depot-set search and early stop". Runs without these options give the same results as engine 0.3.0.
+- Quick start: ILS + RVND with `dls`, 3 seeds of 5 s, stops a run at the best known value; steps numbered 1 to 4.
+- Exact section: the expected time and what happens at the time limit are stated before the run.
+- Footer shows the release and engine version; the top bar lists all five applications in the same order.
+
 ## 1.2.0 (2026-12-13, https://doi.org/10.5281/zenodo.25154129)
 
 - Added `engine/`: C++ source from which the web engine can be rebuilt, with build scripts for a command-line program

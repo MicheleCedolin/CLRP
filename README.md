@@ -57,7 +57,7 @@ operating systems have not been tested.
 
 - **Time-limited runs depend on the device.** The number of iterations done in a time limit depends on the speed of the
   visitor's device, so costs can differ between devices. Runs without a time limit are deterministic for a seed.
-- **Depot layer `mip` is not offered in the heuristics:** the C++ engine has no MILP solver, so its depot layer offers only `none` and `halving`. Exact solutions come from the separate exact section of the Solver page (HiGHS in the browser).
+- **Depot layer `mip` is not offered in the heuristics:** the C++ engine has no MILP solver, so its depot layer offers `none`, `halving` and `dls` (see below). Exact solutions come from the separate exact section of the Solver page (HiGHS in the browser).
 - **BKS values are published snapshots,** not certified optima; negative gaps are possible. For the P set, distances are x100 and rounded up
   as stated by the creators of the set (Prins et al. 2007); see `data/DATA_NOTICE.md`.
 - **Data and licence.** The licence of the code does not cover the instance data and reference values; see
@@ -65,6 +65,23 @@ operating systems have not been tested.
 - **Regenerating the data files.** `data/instances.json`, `data/instances/*.dat` and `data/catalog.json` come from the lab
   application kit (version in `catalog.json`, field `kit_version`); `tools/make_literature.py` regenerates the two
   literature files. After a change run the three tests above.
+
+## Depot-set search and early stop (engine 0.4.0)
+
+- **`dls` depot layer** (`--depot-layer dls`, used by Quick start). The heuristics decide which depots to open only
+  through their construction and perturbation moves, and on the 10-depot P instances they often settle on a poor depot
+  set. `dls` first ranks the capacity-feasible depot sets by opening cost plus a radial routing estimate (all sets when
+  there are at most 14 depots, 4,000 random sets otherwise), scores the best 6 and the depots of a probe solution with a
+  short GRASP construction and VND, and then moves to a better neighbouring set (open, close or swap one depot) while it
+  finds one. When a set is so tight in capacity that the insertion construction fails, a capacity-aware assignment builds
+  the start solution. The second half of the time limit (`--layer-dls-frac 0.5`) goes to the chosen heuristic on the best
+  set. This layer is new in 1.3.0 and is not part of the Python research code.
+- **Test (native engine, 5 s per run, ILS + RVND over common5, seeds 1 and 2, 18 instances of the P, B and T sets):** mean
+  gap to the reference value 7.46 % without a depot layer, 5.02 % with `dls`; on the 8 P instances 9.33 % and 3.16 %, on
+  the 10 B and T instances 5.97 % and 6.51 %. `dls` was better in 21 of 36 runs and worse in 11. Script and raw results:
+  `engine/tests/dls_check/`.
+- **Early stop** (`--stop-at-reference`, the "Stop a run when it reaches the best known value" box): a run ends as soon as
+  its best cost is within `--reference-tol` of the reference value. It has no effect on instances without one.
 
 ## How to cite box
 

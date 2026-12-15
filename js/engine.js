@@ -33,6 +33,7 @@ const Engine = (() => {
       const ps = catalog.params[k]; if (!ps) continue; const v = spec.params[k];
       if (ps.type === 'bool') { if (v) a.push(ps.flag); } else a.push(ps.flag, ps.type === 'float' && Number.isInteger(+v) ? (+v).toFixed(1) : String(v));
     }
+    if (spec.stop_at_reference) a.push('--stop-at-reference');
     a.push('--out-dir', '/kit/res');
     if (spec.local_search !== 'none' && !catalog.presets.some(p => p.id === spec.neighborhoods)) a.unshift('--alias', spec.neighborhoods + '=' + spec.operators.join(','));
     return a;

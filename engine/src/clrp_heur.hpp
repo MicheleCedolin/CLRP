@@ -57,7 +57,7 @@ inline std::vector<std::vector<int>> depot_subsets(const Instance& I, int p, pyr
 }
 
 inline double deadline_of(double start, double time_limit) { return time_limit > 0 ? start + time_limit : -1.0; }
-inline bool expired(double deadline) { return deadline > 0 && perf() >= deadline; }
+inline bool expired(double deadline) { return STOPPED || (deadline > 0 && perf() >= deadline); }
 inline void check_budget(const std::string& bm, double time_limit) {
     if (bm != "fixed_trials" && bm != "fixed_time") throw pyrt::PyError(bm);
     if (bm == "fixed_time" && !(time_limit > 0)) throw pyrt::PyError("fixed_time requires a positive time_limit");

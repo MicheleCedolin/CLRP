@@ -1,6 +1,7 @@
 // clrp_layer.hpp -- port of the halving layer of clrp_framework/depot_layer.py (layer 'mip' needs a MILP solver and is not ported).
 #pragma once
 #include <map>
+#include <set>
 #include "clrp_json.hpp"
 #include "clrp_solvers.hpp"
 #include "clrp_depot.hpp"
@@ -13,6 +14,7 @@ using DepotSet = std::vector<int>;                       // sorted ascending, li
 struct LayerConfig {
     std::string layer = "halving";
     int n_sets = 8, eta = 2; double probe_frac = 0.05;
+    double dls_frac = 0.5; int dls_starts = 6, dls_intensify = 1;                                   // 'dls': share of the time limit for the descent over depot sets
 };
 
 struct RungLog { int rung; std::vector<DepotSet> sets; std::vector<double> scores; };
@@ -20,7 +22,7 @@ struct LayerInfo {
     std::string layer, solver;
     bool has_probe = false; double probe_objective = 0;
     std::vector<DepotSet> candidates; std::vector<RungLog> rungs; std::vector<double> scores;   // scores aligned with candidates
-    DepotSet winner; bool winner_is_all = false; double elapsed_s = 0;
+    DepotSet winner; bool winner_is_all = false; double elapsed_s = 0; int moves = -1;   // moves: 'dls' only
 
     cjson::Value to_json() const {
         using cjson::Value;
@@ -42,6 +44,7 @@ struct LayerInfo {
         for (size_t i = 0; i < candidates.size(); i++) { std::string k; for (size_t q = 0; q < candidates[i].size(); q++) { if (q) k += ","; k += std::to_string(candidates[i][q]); } sc.set(k, num(scores[i])); }
         o.set("scores", sc);
         o.set("winner", setv(winner)); o.set("winner_is_all", Value(winner_is_all)); o.set("elapsed_s", num(elapsed_s));
+        if (moves >= 0) o.set("moves", Value(moves));
         return o;
     }
 };
@@ -186,8 +189,142 @@ inline int Params::* primary_member(const std::string& s) {
     return it->second;
 }
 
+// ------------------------------------------------------------------------------------------------ depot local search ('dls')
+// Not part of the Python research code (added in 1.3.0).  A descent over depot sets: start from the depots that the probe
+// solution uses, score every neighbouring set (open one depot, close one, or swap an open and a closed one) with a short
+// GRASP construction and VND on the restricted instance, move to the first set that scores better, and repeat.  The time
+// left after the descent goes to the chosen solver on the best set found (and on the runner-up when one exists).
+inline double quick_score(const Instance& inst, const DepotSet& S, int K, double alpha, pyrt::Random& rng, double deadline, Solution& out) {
+    Instance sub = restrict_instance(inst, S);
+    std::vector<int> allowed(S.size()); for (size_t q = 0; q < S.size(); q++) allowed[q] = (int)q;
+    Solution s; bool got = false;
+    for (int t = 0; t < 5 && !got; t++) { Solution tmp; if (grasp_construct(sub, K, allowed, rng, alpha, tmp)) { s = std::move(tmp); got = true; } }
+    if (!got) return INF;
+    set_trace_depot_map(&S);
+    LsResult r;
+    try { r = run_local_search("vnd", sub, s, K, (int)S.size(), allowed, "common5", rng, deadline); } catch (...) { set_trace_depot_map(nullptr); throw; }
+    set_trace_depot_map(nullptr);
+    out = map_solution(r.sol, S);
+    return r.z;
+}
+
+// candidate start sets for 'dls': every capacity-feasible subset when m <= 14, otherwise random subsets, ranked by
+// opening cost + sum over customers of (2 demand / Q) x distance to the nearest depot of the set (a radial routing estimate)
+inline std::vector<DepotSet> proxy_sets(const Instance& I, pyrt::Random& rng, int count) {
+    int m = I.m; std::vector<std::pair<double, DepotSet>> pool;
+    auto score = [&](const DepotSet& S) {
+        double z = 0; for (int d : S) z += I.open_cost[d];
+        for (int c = 0; c < I.n; c++) { double b = INF; for (int d : S) b = std::min(b, I.D(d, c)); z += 2.0 * I.demand[c] / I.Q * b; }
+        return z;
+    };
+    if (m <= 14) {
+        for (unsigned mask = 1; mask < (1u << m); mask++) {
+            DepotSet S; for (int d = 0; d < m; d++) if (mask >> d & 1u) S.push_back(d);
+            if (capacity_feasible(I, S)) pool.push_back({score(S), S});
+        }
+    } else {
+        std::set<DepotSet> seen;
+        for (int t = 0; t < 4000; t++) {
+            int k = (int)rng.randint(1, m);
+            std::vector<size_t> idx = rng.sample_idx((size_t)m, (size_t)k);
+            DepotSet S; for (size_t q : idx) S.push_back((int)q);
+            std::sort(S.begin(), S.end());
+            if (capacity_feasible(I, S) && seen.insert(S).second) pool.push_back({score(S), S});
+        }
+    }
+    std::stable_sort(pool.begin(), pool.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
+    std::vector<DepotSet> out;
+    for (auto& e : pool) { if ((int)out.size() >= count) break; out.push_back(e.second); }
+    return out;
+}
+
+inline SolveResult run_dls(const std::string& solver_name, const Instance& inst, const Params& P, const LayerConfig& cfg) {
+    if (P.budget_mode != "fixed_time" || !(P.time_limit > 0)) throw pyrt::PyError("depot layer 'dls' needs --budget-mode fixed_time and a time limit");
+    struct FallbackOn { FallbackOn() { CONSTRUCT_FALLBACK = true; } ~FallbackOn() { CONSTRUCT_FALLBACK = false; } } fallback_on;
+    double t_start = perf(), T = P.time_limit, deadline = t_start + T, search_end = t_start + cfg.dls_frac * T;
+    int K = P.K; uint64_t seed = P.seed;
+    pyrt::Random rng(seed * 7919ULL + 17ULL);
+    SolveResult out; bool has_best = false; Solution best; double bestz = INF;
+    long long trials = 0, ls_moves = 0, passes = 0;
+    LayerInfo info; info.layer = cfg.layer; info.solver = solver_name;
+    auto consider = [&](const Solution& sol, double z) {
+        if (!sol.empty() && z < bestz - 1e-10 && feasible(inst, sol, K, P.p)) { best = clone_solution(sol); bestz = z; has_best = true; }
+    };
+    std::map<DepotSet, double> memo;
+    Solution probe_sol; double probe_z = 0;
+    bool have_probe = probe_solution(inst, K, P.p, rng, t_start + cfg.probe_frac * T, P.alpha, probe_sol, probe_z);
+    info.has_probe = have_probe; info.probe_objective = probe_z;
+    DepotSet cur; double cur_z = INF;
+    if (have_probe) { consider(probe_sol, probe_z); cur = used_depots(probe_sol); cur_z = probe_z; memo[cur] = probe_z; }
+    else {                                                     // no feasible probe: start from all depots
+        cur.resize(inst.m); for (int d = 0; d < inst.m; d++) cur[d] = d;
+        Solution s; cur_z = quick_score(inst, cur, K, P.alpha, rng, search_end, s); memo[cur] = cur_z; if (std::isfinite(cur_z)) consider(s, cur_z);
+    }
+    // start sets: the probe's depots plus the feasible sets with the lowest estimate opening + radial routing
+    double cap = std::max(0.02, 0.08 * cfg.dls_frac * T);
+    std::vector<DepotSet> starts = proxy_sets(inst, rng, cfg.dls_starts);
+    for (auto& S : starts) {
+        if (STOPPED || perf() >= search_end) break;
+        if (memo.count(S)) continue;
+        Solution s; double z = quick_score(inst, S, K, P.alpha, rng, std::min(search_end, perf() + cap), s);
+        memo[S] = z; passes++;
+        if (std::isfinite(z)) consider(s, z);
+    }
+    // descents over depot sets, from the best-scored start, then from the next one, while the search phase lasts
+    int moves = 0; std::set<DepotSet> used_starts;
+    while (!STOPPED && perf() < search_end) {
+        cur.clear(); cur_z = INF;
+        for (auto& kv : memo) if (!used_starts.count(kv.first) && kv.second < cur_z) { cur = kv.first; cur_z = kv.second; }
+        if (cur.empty()) break;
+        used_starts.insert(cur);
+        while (!STOPPED && perf() < search_end) {
+            std::vector<DepotSet> nb;
+            for (auto& x : neighbour_sets(inst.m, cur)) if (capacity_feasible(inst, x) && !memo.count(x)) nb.push_back(x);
+            rng.shuffle(nb);
+            bool moved = false;
+            for (auto& S : nb) {
+                if (STOPPED || perf() >= search_end) break;
+                Solution s; double z = quick_score(inst, S, K, P.alpha, rng, std::min(search_end, perf() + cap), s);
+                memo[S] = z; passes++;
+                if (std::isfinite(z)) consider(s, z);
+                if (z < cur_z - 1e-9) { cur = S; cur_z = z; moved = true; moves++; break; }
+            }
+            if (!moved) break;                                 // local optimum over depot sets (or no time left)
+            used_starts.insert(cur);
+        }
+    }
+    // intensification on the best set, then the runner-up
+    std::vector<std::pair<double, DepotSet>> ranked;
+    for (auto& kv : memo) if (std::isfinite(kv.second)) ranked.push_back({kv.second, kv.first});
+    std::stable_sort(ranked.begin(), ranked.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
+    if ((int)ranked.size() > std::max(1, cfg.dls_intensify)) ranked.resize(std::max(1, cfg.dls_intensify));
+    const double share[2] = {ranked.size() > 1 ? 0.75 : 1.0, 1.0};
+    for (size_t i = 0; i < ranked.size(); i++) {
+        double remaining = deadline - perf(); if (STOPPED || remaining <= 1e-3) break;
+        const DepotSet& S = ranked[i].second;
+        Instance sub = restrict_instance(inst, S);
+        Params kw = P; kw.K = K; kw.p = (int)S.size(); kw.seed = seed * 1000003ULL + (uint64_t)i * 31ULL + (uint64_t)S.size();
+        kw.time_limit = std::max(remaining * share[i], 1e-3);
+        set_trace_depot_map(&S);
+        SolveResult res;
+        try { res = run_solver(solver_name, sub, kw); } catch (...) { set_trace_depot_map(nullptr); throw; }
+        set_trace_depot_map(nullptr);
+        trials += res.trials; ls_moves += res.ls_moves; passes += res.passes;
+        if (res.has_best && !res.best.empty()) consider(map_solution(res.best, S), res.bestz);
+        RungLog rl; rl.rung = (int)i; rl.sets.push_back(S); rl.scores.push_back(res.has_best ? res.bestz : INF); info.rungs.push_back(std::move(rl));
+    }
+    for (auto& kv : memo) { info.candidates.push_back(kv.first); info.scores.push_back(kv.second); }
+    if (has_best) { info.winner = used_depots(best); DepotSet all(inst.m); for (int d = 0; d < inst.m; d++) all[d] = d; info.winner_is_all = (info.winner == all); }
+    info.elapsed_s = perf() - t_start; info.moves = moves;
+    LAST_INFO = info;
+    out.has_best = has_best; out.best = best; out.bestz = has_best ? bestz : INF;
+    out.trials = trials; out.ls_moves = ls_moves; out.passes = passes; out.secs = perf() - t_start;
+    return out;
+}
+
 // run_layer: `P` are the parameters of a plain run (P.K, P.p, P.seed, budget_mode, time_limit, ...)
 inline SolveResult run_layer(const std::string& solver_name, const Instance& inst, const Params& P, const LayerConfig& cfg) {
+    if (cfg.layer == "dls") return run_dls(solver_name, inst, P, cfg);
     if (cfg.layer == "mip") throw pyrt::PyError("depot layer 'mip' needs a MILP solver and is not available in the C++ port");
     if (cfg.layer != "halving") throw pyrt::PyError("unknown depot layer " + cfg.layer);
     double t_start = perf();

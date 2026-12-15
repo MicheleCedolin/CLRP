@@ -12,7 +12,7 @@ namespace clrp {
 namespace runner {
 
 using cjson::Value;
-constexpr const char* ENGINE_VERSION = "clrp-cpp-0.3.0";        // C++ engine; reproduces kit v12.1-clean.6.1 (golden-tested)
+constexpr const char* ENGINE_VERSION = "clrp-cpp-0.4.0";        // C++ engine; reproduces kit v12.1-clean.6.1 (golden-tested)
 
 // ------------------------------------------------------------------------------------------------ options (same names as run_clrp.py)
 struct Opt { std::string dest; char kind; Value val; std::vector<std::string> choices; };
@@ -41,9 +41,9 @@ inline ArgSet default_args() {
     I("restarts_per_depot_subset", 10); F("alpha", 0.02); S("rcl_mode", "cardinality", {"cardinality", "value"}); I("rcl_max", 7);
     F("time_limit", 30.0); S("checkpoints", "30,60,90,120"); S("budget_mode", "fixed_time", {"fixed_trials", "fixed_time"});
     S("depot_mode", "enumerate", {"enumerate", "sample"}); I("depot_sample", 50);
-    S("depot_layer", "none", {"none", "halving", "mip"}); I("layer_sets", 8); I("layer_eta", 2); F("layer_probe_frac", 0.05); F("layer_beta", -1.0);
+    S("depot_layer", "none", {"none", "halving", "dls", "mip"}); I("layer_sets", 8); I("layer_eta", 2); F("layer_probe_frac", 0.05); F("layer_dls_frac", 0.5); I("layer_dls_starts", 6); I("layer_dls_intensify", 1); F("layer_beta", -1.0);
     F("layer_milp_time", 2.0); F("layer_milp_frac", 0.10); B("layer_milp_single");
-    F("reference_tol", 0.11); S("out_dir", "analysis/clrp_run"); B("list_neighborhoods"); B("list_heuristics"); B("print_fingerprint");
+    F("reference_tol", 0.11); B("stop_at_reference"); S("out_dir", "analysis/clrp_run"); B("list_neighborhoods"); B("list_heuristics"); B("print_fingerprint");
     I("ils_iters", 25); I("perturb_strength", 2); I("vns_kmax", 5); I("vns_iters", 50);
     I("sa_iters", 4000); F("sa_t0_factor", 0.08); F("sa_cooling", 0.995); F("sa_reheat", 0.35);
     I("tabu_iters", 1200); I("tabu_tenure", 25); I("tabu_candidates", 30);
@@ -345,7 +345,7 @@ inline int run_all(const ArgSet& a, std::ostream& log) {
     bool timed = (a.s("budget_mode") == "fixed_time"); double time_limit = a.f("time_limit"); double tol = a.f("reference_tol");
     std::vector<CsvRow> rows, trace_rows; std::string heur = a.s("heuristic"), ls = a.s("local_search"), nb = a.s("neighborhoods"), bm = a.s("budget_mode");
     std::string layer_name = a.s("depot_layer");
-    layer::LayerConfig lcfg; lcfg.layer = layer_name; lcfg.n_sets = a.i("layer_sets"); lcfg.eta = a.i("layer_eta"); lcfg.probe_frac = a.f("layer_probe_frac");
+    layer::LayerConfig lcfg; lcfg.layer = layer_name; lcfg.n_sets = a.i("layer_sets"); lcfg.eta = a.i("layer_eta"); lcfg.probe_frac = a.f("layer_probe_frac"); lcfg.dls_frac = a.f("layer_dls_frac"); lcfg.dls_starts = a.i("layer_dls_starts"); lcfg.dls_intensify = a.i("layer_dls_intensify");
     for (auto& sp : specs) {
         Instance inst = read_instance(sp.path); if (!(sp.family == "UNKNOWN" && inst.family == "C")) inst.family = sp.family;
         std::optional<double> ref; if (refs.count(sp.name)) ref = refs[sp.name].at("reference_best").num();
@@ -353,6 +353,7 @@ inline int run_all(const ArgSet& a, std::ostream& log) {
         for (long long seed : parse_seeds(a.s("seeds"))) {
             Params P = make_params(a, timed); P.K = K; P.p = p; P.seed = (uint64_t)seed;
             reset_objective_evals();
+            STOPPED = false; STOP_TARGET = (a.b("stop_at_reference") && ref) ? *ref + tol : -INF;
             start_incumbent_trace(checkpoints, timed ? time_limit : INF);
             SolveResult raw; bool has_layer = (layer_name != "none");
             if (has_layer) raw = layer::run_layer(heur, inst, P, lcfg); else raw = run_solver(heur, inst, P);
@@ -417,7 +418,7 @@ inline int run_all(const ArgSet& a, std::ostream& log) {
                 put("layer_beta", Value()); put("layer_probe_objective", li.has_probe ? Value(li.probe_objective) : Value()); put("layer_milp_s", Value());
             }
             log << heur << " " << sp.name << " seed " << seed << " status " << oc.status << " objective " << (oc.z ? cjson::py_float_repr(*oc.z) : "None")
-                << " gap% " << (st.gap ? cjson::py_float_repr(*st.gap) : "None") << " trials " << raw.trials << " time " << secs << "s\n";
+                << " gap% " << (st.gap ? cjson::py_float_repr(*st.gap) : "None") << " trials " << raw.trials << " time " << secs << "s" << (STOPPED ? " (stopped at the reference value)" : "") << "\n";
             rows.push_back(std::move(row));
             if (sol) {
                 std::string stem = sp.name + "_" + heur + "_" + ls + "_" + nb + "_" + bm + "_seed" + std::to_string(seed);
@@ -448,7 +449,7 @@ inline int run_all(const ArgSet& a, std::ostream& log) {
                 }
                 Value pl = Value::object();
                 pl.set("problem", "CLRP"); pl.set("instance", sp.name); pl.set("heuristic", heur); pl.set("local_search", ls); pl.set("neighborhoods", nb); pl.set("seed", seed);
-                pl.set("status", oc.status); pl.set("config_id", ident.config_id); pl.set("fingerprint", ident.fingerprint); pl.set("budget_mode", bm);
+                pl.set("status", oc.status); if (a.b("stop_at_reference")) pl.set("stopped_at_reference", Value(STOPPED)); pl.set("config_id", ident.config_id); pl.set("fingerprint", ident.fingerprint); pl.set("budget_mode", bm);
                 pl.set("time_limit_s", timed ? Value(time_limit) : Value()); pl.set("index_base", 0); pl.set("K", K); pl.set("p", p); pl.set("K_binding", false); pl.set("p_binding", false);
                 pl.set("reference_best", jopt(ref)); pl.set("reference_tol", tol); pl.set("objective", *oc.z); pl.set("gap_pct", jopt(st.gap)); pl.set("reference_hit", st.hit); pl.set("beats_reference", st.beats);
                 pl.set("time_to_best_s", has_ttb ? Value(ttb) : Value()); pl.set("distance_rule", inst.distance_rule);

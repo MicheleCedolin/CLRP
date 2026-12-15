@@ -33,6 +33,10 @@ inline void reset_objective_evals() { for (auto& c : CTR) c = 0; }
 inline long long get_objective_evals() { return CTR[0]; }
 inline void count_construction(bool ok) { CTR[2]++; if (!ok) CTR[3]++; }
 
+// Early stop at the reference value (--stop-at-reference, added in 1.3.0): once an incumbent reaches STOP_TARGET, STOPPED is set and
+// every deadline check below reports the deadline as passed, so the run ends as if its time limit had been reached.
+inline double STOP_TARGET = -std::numeric_limits<double>::infinity();
+inline bool STOPPED = false;
 struct ScanTimeout {};                                   // raised from inside a neighbourhood scan once the deadline has passed
 inline std::optional<double> SCAN_DL;                    // deadline of the scans of the current local search
 // scan_tick(): counts one candidate and checks the scan deadline.  Native builds raise ScanTimeout (caught by the local search).
@@ -40,11 +44,11 @@ inline std::optional<double> SCAN_DL;                    // deadline of the scan
 // scan is refused without being counted, and the local search drops the scan's result and stops, as after the exception.
 #if defined(__wasi__)
 inline bool SCAN_HIT = false;
-inline bool scan_tick() { if (SCAN_HIT) return true; CTR[4]++; if (SCAN_DL && perf() >= *SCAN_DL) { SCAN_HIT = true; return true; } return false; }
+inline bool scan_tick() { if (SCAN_HIT) return true; CTR[4]++; if (SCAN_DL && (STOPPED || perf() >= *SCAN_DL)) { SCAN_HIT = true; return true; } return false; }
 inline bool scan_hit() { return SCAN_HIT; }
 inline void scan_hit_reset() { SCAN_HIT = false; }
 #else
-inline bool scan_tick() { CTR[4]++; if (SCAN_DL && perf() >= *SCAN_DL) throw ScanTimeout{}; return false; }
+inline bool scan_tick() { CTR[4]++; if (SCAN_DL && (STOPPED || perf() >= *SCAN_DL)) throw ScanTimeout{}; return false; }
 inline constexpr bool scan_hit() { return false; }
 inline void scan_hit_reset() {}
 #endif
@@ -272,6 +276,7 @@ inline void start_incumbent_trace(std::vector<double> checkpoints = {30.0, 60.0,
 }
 inline bool trace_wants(double z) { return TRACE && std::isfinite(z) && z < TRACE->best - TRACE_EPS; }
 inline void trace_consider(double z, const Solution* sol = nullptr) {
+    if (std::isfinite(z) && z <= STOP_TARGET) STOPPED = true;
     if (!TRACE || !std::isfinite(z) || z >= TRACE->best - TRACE_EPS) return;
     double elapsed = perf() - TRACE->start;
     if (TRACE->has_max && elapsed > TRACE->max_time + 1e-12) return;

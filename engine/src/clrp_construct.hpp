@@ -127,9 +127,59 @@ inline bool grasp_construct_impl(const Instance& I, int K, const std::vector<int
     return true;
 }
 
+// Fallback for depot sets whose capacity is (nearly) fully used, where the insertion construction above often fails.
+// Not in the Python research code (added in 1.3.0); used only while CONSTRUCT_FALLBACK is set (the 'dls' depot layer).
+// Customers are assigned to depots by decreasing demand, each to its nearest depot with room left (sometimes the second
+// nearest), then each depot's customers are routed by nearest neighbour within the vehicle capacity.
+inline thread_local bool CONSTRUCT_FALLBACK = false;
+inline bool assign_construct(const Instance& I, int K, const std::vector<int>& allowed, pyrt::Random& rng, Solution& routes) {
+    if (allowed.empty()) return false;
+    for (int attempt = 0; attempt < 60; attempt++) {
+        std::vector<std::pair<double, int>> order;
+        for (int c = 0; c < I.n; c++) order.push_back({-I.demand[c] * (attempt ? 1.0 + 0.3 * rng.random() : 1.0), c});
+        std::stable_sort(order.begin(), order.end());
+        std::vector<double> rem(I.m, 0.0); for (int d : allowed) rem[d] = I.depot_cap[d];
+        std::vector<int> at(I.n, -1); bool ok = true;
+        for (auto& oc : order) {
+            int c = oc.second; double dem = I.demand[c]; int b1 = -1, b2 = -1;
+            for (int d : allowed) {
+                if (rem[d] + 1e-9 < dem) continue;
+                if (b1 < 0 || I.D(d, c) < I.D(b1, c)) { b2 = b1; b1 = d; } else if (b2 < 0 || I.D(d, c) < I.D(b2, c)) b2 = d;
+            }
+            if (b1 < 0 || dem > I.Q + 1e-9) { ok = false; break; }
+            int d = (attempt && b2 >= 0 && rng.random() < 0.3) ? b2 : b1;
+            at[c] = d; rem[d] -= dem;
+        }
+        if (!ok) continue;
+        routes.clear();
+        for (int d : allowed) {
+            std::vector<int> left; for (int c = 0; c < I.n; c++) if (at[c] == d) left.push_back(c);
+            while (!left.empty()) {
+                Route r(d, {}, 0.0); int last = -1;
+                while (true) {
+                    int bi = -1; double bd = INF;
+                    for (int i = 0; i < (int)left.size(); i++) {
+                        int c = left[i]; if (r.load + I.demand[c] > I.Q + 1e-9) continue;
+                        double dist = last < 0 ? I.D(d, c) : I.C(last, c);
+                        if (dist < bd) { bd = dist; bi = i; }
+                    }
+                    if (bi < 0) break;
+                    last = left[bi]; r.seq.push_back(last); r.load += I.demand[last]; left.erase(left.begin() + bi);
+                }
+                if (r.seq.empty()) return false;
+                routes.push_back(std::move(r));
+            }
+        }
+        if (K >= 0 && (int)routes.size() > K) continue;
+        return true;
+    }
+    return false;
+}
+
 // Counted wrapper (@_counted): returns true on success.
 inline bool grasp_construct(const Instance& I, int K, const std::vector<int>& allowed, pyrt::Random& rng, double alpha, Solution& out) {
     bool ok = grasp_construct_impl(I, K, allowed, rng, alpha, out);
+    if (!ok && CONSTRUCT_FALLBACK) ok = assign_construct(I, K, allowed, rng, out);
     count_construction(ok);
     return ok;
 }

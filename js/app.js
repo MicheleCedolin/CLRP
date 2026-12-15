@@ -1,6 +1,6 @@
 /* app.js -- Solver page of the CLRP site. */
 (async function () {
-  const APP_VERSION = '1.2.0';                                     // shown in the footer; keep equal to CHANGELOG.md and CITATION.cff
+  const APP_VERSION = '1.3.0';                                     // shown in the footer; keep equal to CHANGELOG.md and CITATION.cff
   const $ = id => document.getElementById(id), esc = Charts.esc, num = Charts.num;
   const toast = msg => { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); };
   let catalog, manifest;
@@ -159,9 +159,9 @@
     const own = {}; const ids = new Set([].concat(h.groups.own, h.groups.common, h.groups.layer)); for (const k of Object.keys(paramVals)) if (ids.has(k) && paramVals[k] !== catalog.params[k].default && paramVals[k] !== undefined && !(typeof paramVals[k] === 'number' && isNaN(paramVals[k]))) own[k] = paramVals[k];
     const T = r.T, ck = [T / 4, T / 2, 3 * T / 4, T].map(Engine.fmtG).join(':');
     const seeds = Array.from({ length: r.seeds }, (_, i) => r.seed0 + i);
-    return { instance: state.inst.id, fam: state.inst.family, file: state.inst.file, custom: state.custom, heuristic: hid, local_search: ls, neighborhoods: nb, operators: ls === 'none' ? [] : state.ops.slice(), time_limit: T, checkpoints: ck, params: own, seeds, workers: Math.min(r.w, r.seeds) };
+    return { instance: state.inst.id, fam: state.inst.family, file: state.inst.file, custom: state.custom, heuristic: hid, local_search: ls, neighborhoods: nb, operators: ls === 'none' ? [] : state.ops.slice(), time_limit: T, checkpoints: ck, params: own, seeds, workers: Math.min(r.w, r.seeds), stop_at_reference: $('stop-bks').checked && !!state.inst.bks };
   }
-  function setRunning(on) { $('run').disabled = on; $('cancel').disabled = !on; ['try-ex', 'inst-sel', 'heur-sel', 'ls-sel', 'preset-sel', 'op-add', 'seed0', 'nseeds', 'tlim', 'nwork'].forEach(id => $(id).disabled = on); }
+  function setRunning(on) { $('run').disabled = on; $('cancel').disabled = !on; ['try-ex', 'inst-sel', 'heur-sel', 'ls-sel', 'preset-sel', 'op-add', 'seed0', 'nseeds', 'tlim', 'nwork', 'stop-bks'].forEach(id => $(id).disabled = on); }
   // Anonymous usage counts (GoatCounter): only the event name is sent, never instances, settings or results.
   // Events: solve-clrp (run started), solved-clrp (run finished, not cancelled), example-clrp (Try an example),
   // download-clrp-<csv|pdf|log|solution|settings|example>; pwa.js adds install-clrp and open-app-clrp.
@@ -309,24 +309,27 @@
   $('dl-sol').onclick = () => { const ok = state.results.filter(r => r.solution); if (!ok.length) return; const b = ok.reduce((a, c) => a.objective <= c.objective ? a : c); download(`clrp_${tag()}_best_seed${b.seed}.json`, JSON.stringify(b.solution, null, 1), 'application/json'); };
   $('dl-cfg').onclick = () => {
     if (!state.runSpec) return; const sp = state.runSpec;
-    download(`clrp_${tag()}_settings.json`, JSON.stringify({ site: 'CLRP Solver', engine: catalog.engine || '', created_utc: new Date().toISOString(), spec: { instance: sp.instance, heuristic: sp.heuristic, local_search: sp.local_search, neighborhoods: sp.neighborhoods, operators: sp.operators, time_limit_s: sp.time_limit, checkpoints: sp.checkpoints, params: sp.params, seeds: sp.seeds }, engine_arguments: sp.seeds.map(s => Engine.buildArgs(sp, s, catalog)), note: 'With a time limit the number of iterations depends on the speed of the device.' }, null, 1), 'application/json');
+    download(`clrp_${tag()}_settings.json`, JSON.stringify({ site: 'CLRP Solver', engine: catalog.engine || '', created_utc: new Date().toISOString(), spec: { instance: sp.instance, heuristic: sp.heuristic, local_search: sp.local_search, neighborhoods: sp.neighborhoods, operators: sp.operators, time_limit_s: sp.time_limit, checkpoints: sp.checkpoints, params: sp.params, seeds: sp.seeds, stop_at_reference: !!sp.stop_at_reference }, engine_arguments: sp.seeds.map(s => Engine.buildArgs(sp, s, catalog)), note: 'With a time limit the number of iterations depends on the speed of the device.' }, null, 1), 'application/json');
   };
 
   // ---------- start
   $('foot').textContent = 'CLRP Solver ' + APP_VERSION + ' · engine ' + String(catalog.engine || '').replace(/^.*engine\s*/i, '');
   $('heur-sel').value = 'ils'; heurCard(); renderParams(); lsCard(); $('ls-sel').value = 'rvnd'; state.ops = PRESET.common5.operators.slice(); lsCard(); renderOps();
   // ---------- quick start / expert. Quick start hides steps 2 and 3 and runs one fixed, documented setting.
-  const QUICK = { heuristic: 'ils', ls: 'rvnd', preset: 'common5', seeds: 3, tlim: 5 };   // provisional choice (the page default); to be confirmed by the benchmark runs
+  // Quick start: ILS with RVND over the common5 operators and the depot-set descent ('dls', engine 0.4.0). In our 5-second test on 18 instances
+  // (P, B and T sets, seeds 1 and 2, native engine) the descent lowered the mean gap from 7.5 % to 5.0 %; see README, section Depot-set search.
+  const QUICK = { heuristic: 'ils', ls: 'rvnd', preset: 'common5', seeds: 3, tlim: 5, depot_layer: 'dls' };
   const setMode = (m, keep) => {
     const quick = m === 'quick'; document.body.classList.toggle('quick', quick);
     $('mode-quick').setAttribute('aria-pressed', quick); $('mode-expert').setAttribute('aria-pressed', !quick);
     $('run-num').textContent = quick ? '2' : '4'; $('res-num').textContent = quick ? '3' : '5'; $('ex-num').textContent = quick ? '4' : '6'; $('quick-card').hidden = !quick;
     $('mode-note').textContent = quick ? 'One recommended setting. Switch to Expert to choose the heuristic, the operators and the parameters.' : 'All 18 heuristics, 5 move-selection rules and 18 operators.';
     if (quick) {
+      paramVals.depot_layer = QUICK.depot_layer; $('stop-bks').checked = true;
       $('heur-sel').value = QUICK.heuristic; $('heur-sel').onchange(); $('ls-sel').value = QUICK.ls; state.ops = PRESET[QUICK.preset].operators.slice(); lsCard(); renderOps();
       $('seed0').value = 1; $('nseeds').value = QUICK.seeds; $('tlim').value = QUICK.tlim; updateEst();
-      $('quick-card').innerHTML = `<strong>Recommended setting.</strong> ${H[QUICK.heuristic].label} with ${$('ls-sel').selectedOptions[0].textContent} over ${state.ops.length} operators, ${QUICK.seeds} seeds × ${QUICK.tlim} s. <a href="learn.html#h-${QUICK.heuristic}">How it works</a>`;
-    }
+      $('quick-card').innerHTML = `<strong>Recommended setting.</strong> ${H[QUICK.heuristic].label} with ${$('ls-sel').selectedOptions[0].textContent} over ${state.ops.length} operators, after a search over depot sets, ${QUICK.seeds} seeds × ${QUICK.tlim} s. <a href="learn.html#h-${QUICK.heuristic}">How it works</a>`;
+    } else if (!keep && paramVals.depot_layer === QUICK.depot_layer) { delete paramVals.depot_layer; renderParams(); }
     if (!keep) { try { localStorage.setItem('clrp-mode', m); } catch (e) { /* storage not available */ } }
   };
   $('mode-quick').onclick = () => setMode('quick'); $('mode-expert').onclick = () => setMode('expert');
