@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.3.0 (not released yet)
+## 1.3.0 (2026-12-16)
 
 - Engine 0.4.0: new depot layer `dls` (depot-set descent) and `--stop-at-reference`; see README, section
   "Depot-set search and early stop". Runs without these options give the same results as engine 0.3.0.
