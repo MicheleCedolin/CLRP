@@ -29,6 +29,11 @@
       "relation": "references",
       "scheme": "doi",
       "resource_type": "publication-article"
+    },
+    {
+      "identifier": "https://apps.microsoft.com/detail/9N3R49DKCND5",
+      "relation": "isOriginalFormOf",
+      "resource_type": "software"
     }
   ]
 }

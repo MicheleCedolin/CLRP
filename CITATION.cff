@@ -25,6 +25,9 @@ identifiers:
   - type: doi
     value: 10.5281/zenodo.25154129
     description: "Version 1.2.0"
+  - type: url
+    value: "https://apps.microsoft.com/detail/9N3R49DKCND5"
+    description: "Microsoft Store listing (Windows)"
 keywords:
   - capacitated location-routing problem
   - location-routing

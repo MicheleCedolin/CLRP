@@ -1,5 +1,7 @@
 # CLRP Solver (browser edition)
 
+**Open the app: https://michelecedolin.com/CLRP/** &nbsp;·&nbsp; [Learn page](https://michelecedolin.com/CLRP/learn.html) &nbsp;·&nbsp; [**Get it from the Microsoft Store**](https://apps.microsoft.com/detail/9N3R49DKCND5)
+
 A static web site with two pages:
 
 - **Solver** (`index.html`): choose a benchmark instance (79 built in) or upload your own, choose one of 18 heuristics,
@@ -15,6 +17,10 @@ Web Worker pool inside the visitor's browser; no instance data is sent to a serv
 Since release 1.1.0 the repository also contains [`cpp/`](cpp/), an open-source command-line C++ re-implementation of the engine (heuristics, local search, depot layers, statistics, HPC and irace scripts). **It is not the source code of `wasm/clrp.wasm`**: the original source of the web engine was lost, so the code was rebuilt, and its random streams and report format differ. What was checked and what was not is listed in [`cpp/LIMITATIONS.md`](cpp/LIMITATIONS.md); a distribution check against the web engine, with the script to repeat it, is in [`cpp/validation/`](cpp/validation/VALIDATION.md).
 
 Since release 1.2.0 the folder [`engine/`](engine/README.md) holds C++ source from which the web engine can be rebuilt. A WebAssembly build of it gives the same results as `wasm/clrp.wasm`, run for run, on the test in `engine/tests/` (4 instances, 7 heuristic settings, 2 seeds); a rebuilt module is not byte-identical to the shipped one. Use `engine/` when results must match the web application.
+
+## Microsoft Store
+
+CLRP Solver is listed in the Microsoft Store for Windows 10 and 11 as [CLRP Solver](https://apps.microsoft.com/detail/9N3R49DKCND5) (Store ID 9N3R49DKCND5, free). The Store package opens the same site in its own Microsoft Edge window, so it always shows the current version.
 
 ## Layout
 
