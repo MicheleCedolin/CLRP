@@ -4,7 +4,8 @@
 
 - Engine 0.4.0: new depot layer `dls` (depot-set descent) and `--stop-at-reference`; see README, section
   "Depot-set search and early stop". Runs without these options give the same results as engine 0.3.0.
-- Quick start: ILS + RVND with `dls`, 3 seeds of 5 s, stops a run at the best known value; steps numbered 1 to 4.
+- Quick start: ILS + RVND, 3 seeds of 5 s, stops a run at the best known value; steps numbered 1 to 4. It adds `dls`
+  only on instances with at least 100 customers and at most 10 depots (rule tested on two further instance sets, see README).
 - Exact section: the expected time and what happens at the time limit are stated before the run.
 - Footer shows the release and engine version; the top bar lists all five applications in the same order.
 

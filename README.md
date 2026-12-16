@@ -68,7 +68,7 @@ operating systems have not been tested.
 
 ## Depot-set search and early stop (engine 0.4.0)
 
-- **`dls` depot layer** (`--depot-layer dls`, used by Quick start). The heuristics decide which depots to open only
+- **`dls` depot layer** (`--depot-layer dls`). The heuristics decide which depots to open only
   through their construction and perturbation moves, and on the 10-depot P instances they often settle on a poor depot
   set. `dls` first ranks the capacity-feasible depot sets by opening cost plus a radial routing estimate (all sets when
   there are at most 14 depots, 4,000 random sets otherwise), scores the best 6 and the depots of a probe solution with a
@@ -76,10 +76,20 @@ operating systems have not been tested.
   finds one. When a set is so tight in capacity that the insertion construction fails, a capacity-aware assignment builds
   the start solution. The second half of the time limit (`--layer-dls-frac 0.5`) goes to the chosen heuristic on the best
   set. This layer is new in 1.3.0 and is not part of the Python research code.
-- **Test (native engine, 5 s per run, ILS + RVND over common5, seeds 1 and 2, 18 instances of the P, B and T sets):** mean
-  gap to the reference value 7.46 % without a depot layer, 5.02 % with `dls`; on the 8 P instances 9.33 % and 3.16 %, on
-  the 10 B and T instances 5.97 % and 6.51 %. `dls` was better in 21 of 36 runs and worse in 11. Script and raw results:
-  `engine/tests/dls_check/`.
+- **Quick start rule:** Quick start adds `dls` only on instances with at least 100 customers and at most 10 candidate
+  depots. On smaller instances, and on several 150- and 200-customer instances with 20 depots, `dls` made the result worse.
+- **Tests** (ILS + RVND over common5, native engine, 4-core Linux machine, mean gap to the reference value):
+
+  | Test set | Instances | Time, seeds | No layer | `dls` everywhere | Quick start rule |
+  |---|---|---|---|---|---|
+  | Development (`results.txt`) | 18 | 5 s, 2 | 7.46 % | 5.02 % | 4.93 % |
+  | Benchmark of the review (`results_10s.txt`) | 12 | 10 s, 3 | 7.15 % | 3.85 % | 3.45 % |
+  | Held-out (`results_holdout.txt`) | 20 | 5 s, 2 | 5.62 % | 5.89 % | 5.24 % |
+  | Fresh, after the rule was fixed (`results_fresh.txt`) | 20 | 5 s, 2 | 5.91 % | 4.54 % | 4.48 % |
+
+  The rule was chosen after the held-out set and checked on the fresh set, which no earlier step had used. The gain comes
+  mostly from P instances where the search without a depot layer stays 10 % to 25 % above the reference; on single
+  instances `dls` can still be worse. Scripts, job lists and raw results: `engine/tests/dls_check/`.
 - **Early stop** (`--stop-at-reference`, the "Stop a run when it reaches the best known value" box): a run ends as soon as
   its best cost is within `--reference-tol` of the reference value. It has no effect on instances without one.
 

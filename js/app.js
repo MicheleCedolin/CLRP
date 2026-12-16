@@ -157,6 +157,9 @@
     const same = catalog.presets.find(p => p.operators.length === state.ops.length && p.operators.every((o, i) => o === state.ops[i]));
     const nb = ls === 'none' ? 'none' : (same ? same.id : Engine.aliasName(state.ops));
     const own = {}; const ids = new Set([].concat(h.groups.own, h.groups.common, h.groups.layer)); for (const k of Object.keys(paramVals)) if (ids.has(k) && paramVals[k] !== catalog.params[k].default && paramVals[k] !== undefined && !(typeof paramVals[k] === 'number' && isNaN(paramVals[k]))) own[k] = paramVals[k];
+    // Quick start runs the depot-set descent only on instances with at least QUICK.dls_min_n customers and at most QUICK.dls_max_m
+    // candidate depots; elsewhere it did not help in our tests (README, section Depot-set search).
+    if (document.body.classList.contains('quick') && own.depot_layer === QUICK.depot_layer && !(state.inst.n >= QUICK.dls_min_n && state.inst.m <= QUICK.dls_max_m)) delete own.depot_layer;
     const T = r.T, ck = [T / 4, T / 2, 3 * T / 4, T].map(Engine.fmtG).join(':');
     const seeds = Array.from({ length: r.seeds }, (_, i) => r.seed0 + i);
     return { instance: state.inst.id, fam: state.inst.family, file: state.inst.file, custom: state.custom, heuristic: hid, local_search: ls, neighborhoods: nb, operators: ls === 'none' ? [] : state.ops.slice(), time_limit: T, checkpoints: ck, params: own, seeds, workers: Math.min(r.w, r.seeds), stop_at_reference: $('stop-bks').checked && !!state.inst.bks };
@@ -316,9 +319,9 @@
   $('foot').textContent = 'CLRP Solver ' + APP_VERSION + ' · engine ' + String(catalog.engine || '').replace(/^.*engine\s*/i, '');
   $('heur-sel').value = 'ils'; heurCard(); renderParams(); lsCard(); $('ls-sel').value = 'rvnd'; state.ops = PRESET.common5.operators.slice(); lsCard(); renderOps();
   // ---------- quick start / expert. Quick start hides steps 2 and 3 and runs one fixed, documented setting.
-  // Quick start: ILS with RVND over the common5 operators and the depot-set descent ('dls', engine 0.4.0). In our 5-second test on 18 instances
-  // (P, B and T sets, seeds 1 and 2, native engine) the descent lowered the mean gap from 7.5 % to 5.0 %; see README, section Depot-set search.
-  const QUICK = { heuristic: 'ils', ls: 'rvnd', preset: 'common5', seeds: 3, tlim: 5, depot_layer: 'dls' };
+  // Quick start: ILS with RVND over the common5 operators, plus the depot-set descent ('dls', engine 0.4.0) on instances with at least 100
+  // customers and at most 10 depots. See README, section Depot-set search, for the tests behind this rule.
+  const QUICK = { heuristic: 'ils', ls: 'rvnd', preset: 'common5', seeds: 3, tlim: 5, depot_layer: 'dls', dls_min_n: 100, dls_max_m: 10 };
   const setMode = (m, keep) => {
     const quick = m === 'quick'; document.body.classList.toggle('quick', quick);
     $('mode-quick').setAttribute('aria-pressed', quick); $('mode-expert').setAttribute('aria-pressed', !quick);
@@ -328,7 +331,7 @@
       paramVals.depot_layer = QUICK.depot_layer; $('stop-bks').checked = true;
       $('heur-sel').value = QUICK.heuristic; $('heur-sel').onchange(); $('ls-sel').value = QUICK.ls; state.ops = PRESET[QUICK.preset].operators.slice(); lsCard(); renderOps();
       $('seed0').value = 1; $('nseeds').value = QUICK.seeds; $('tlim').value = QUICK.tlim; updateEst();
-      $('quick-card').innerHTML = `<strong>Recommended setting.</strong> ${H[QUICK.heuristic].label} with ${$('ls-sel').selectedOptions[0].textContent} over ${state.ops.length} operators, after a search over depot sets, ${QUICK.seeds} seeds × ${QUICK.tlim} s. <a href="learn.html#h-${QUICK.heuristic}">How it works</a>`;
+      $('quick-card').innerHTML = `<strong>Recommended setting.</strong> ${H[QUICK.heuristic].label} with ${$('ls-sel').selectedOptions[0].textContent} over ${state.ops.length} operators, after a search over depot sets (for ${QUICK.dls_min_n} or more customers and at most ${QUICK.dls_max_m} depots), ${QUICK.seeds} seeds × ${QUICK.tlim} s. <a href="learn.html#h-${QUICK.heuristic}">How it works</a>`;
     } else if (!keep && paramVals.depot_layer === QUICK.depot_layer) { delete paramVals.depot_layer; renderParams(); }
     if (!keep) { try { localStorage.setItem('clrp-mode', m); } catch (e) { /* storage not available */ } }
   };

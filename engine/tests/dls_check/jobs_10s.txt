@@ -1,0 +1,72 @@
+base coord20-5-1 1 10
+dls coord20-5-1 1 10 --depot-layer dls
+base coord20-5-1 2 10
+dls coord20-5-1 2 10 --depot-layer dls
+base coord20-5-1 3 10
+dls coord20-5-1 3 10 --depot-layer dls
+base coord50-5-1 1 10
+dls coord50-5-1 1 10 --depot-layer dls
+base coord50-5-1 2 10
+dls coord50-5-1 2 10 --depot-layer dls
+base coord50-5-1 3 10
+dls coord50-5-1 3 10 --depot-layer dls
+base coord100-5-1 1 10
+dls coord100-5-1 1 10 --depot-layer dls
+base coord100-5-1 2 10
+dls coord100-5-1 2 10 --depot-layer dls
+base coord100-5-1 3 10
+dls coord100-5-1 3 10 --depot-layer dls
+base coord100-10-1 1 10
+dls coord100-10-1 1 10 --depot-layer dls
+base coord100-10-1 2 10
+dls coord100-10-1 2 10 --depot-layer dls
+base coord100-10-1 3 10
+dls coord100-10-1 3 10 --depot-layer dls
+base coord200-10-1 1 10
+dls coord200-10-1 1 10 --depot-layer dls
+base coord200-10-1 2 10
+dls coord200-10-1 2 10 --depot-layer dls
+base coord200-10-1 3 10
+dls coord200-10-1 3 10 --depot-layer dls
+base coord200-10-1b 1 10
+dls coord200-10-1b 1 10 --depot-layer dls
+base coord200-10-1b 2 10
+dls coord200-10-1b 2 10 --depot-layer dls
+base coord200-10-1b 3 10
+dls coord200-10-1b 3 10 --depot-layer dls
+base coordChrist50 1 10
+dls coordChrist50 1 10 --depot-layer dls
+base coordChrist50 2 10
+dls coordChrist50 2 10 --depot-layer dls
+base coordChrist50 3 10
+dls coordChrist50 3 10 --depot-layer dls
+base coordChrist75 1 10
+dls coordChrist75 1 10 --depot-layer dls
+base coordChrist75 2 10
+dls coordChrist75 2 10 --depot-layer dls
+base coordChrist75 3 10
+dls coordChrist75 3 10 --depot-layer dls
+base coordChrist100 1 10
+dls coordChrist100 1 10 --depot-layer dls
+base coordChrist100 2 10
+dls coordChrist100 2 10 --depot-layer dls
+base coordChrist100 3 10
+dls coordChrist100 3 10 --depot-layer dls
+base coordP111112 1 10
+dls coordP111112 1 10 --depot-layer dls
+base coordP111112 2 10
+dls coordP111112 2 10 --depot-layer dls
+base coordP111112 3 10
+dls coordP111112 3 10 --depot-layer dls
+base coordP121112 1 10
+dls coordP121112 1 10 --depot-layer dls
+base coordP121112 2 10
+dls coordP121112 2 10 --depot-layer dls
+base coordP121112 3 10
+dls coordP121112 3 10 --depot-layer dls
+base coordP131112 1 10
+dls coordP131112 1 10 --depot-layer dls
+base coordP131112 2 10
+dls coordP131112 2 10 --depot-layer dls
+base coordP131112 3 10
+dls coordP131112 3 10 --depot-layer dls

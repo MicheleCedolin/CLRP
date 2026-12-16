@@ -1,0 +1,80 @@
+base coord50-5-2b 1 5
+dls coord50-5-2b 1 5 --depot-layer dls
+base coord50-5-2b 2 5
+dls coord50-5-2b 2 5 --depot-layer dls
+base coord50-5-3 1 5
+dls coord50-5-3 1 5 --depot-layer dls
+base coord50-5-3 2 5
+dls coord50-5-3 2 5 --depot-layer dls
+base coordDas88 1 5
+dls coordDas88 1 5 --depot-layer dls
+base coordDas88 2 5
+dls coordDas88 2 5 --depot-layer dls
+base coordGaspelle6 1 5
+dls coordGaspelle6 1 5 --depot-layer dls
+base coordGaspelle6 2 5
+dls coordGaspelle6 2 5 --depot-layer dls
+base coordMin27 1 5
+dls coordMin27 1 5 --depot-layer dls
+base coordMin27 2 5
+dls coordMin27 2 5 --depot-layer dls
+base coord100-5-2 1 5
+dls coord100-5-2 1 5 --depot-layer dls
+base coord100-5-2 2 5
+dls coord100-5-2 2 5 --depot-layer dls
+base coord100-5-3b 1 5
+dls coord100-5-3b 1 5 --depot-layer dls
+base coord100-5-3b 2 5
+dls coord100-5-3b 2 5 --depot-layer dls
+base coord100-10-2b 1 5
+dls coord100-10-2b 1 5 --depot-layer dls
+base coord100-10-2b 2 5
+dls coord100-10-2b 2 5 --depot-layer dls
+base coordP112212 1 5
+dls coordP112212 1 5 --depot-layer dls
+base coordP112212 2 5
+dls coordP112212 2 5 --depot-layer dls
+base coordP113122 1 5
+dls coordP113122 1 5 --depot-layer dls
+base coordP113122 2 5
+dls coordP113122 2 5 --depot-layer dls
+base coordP111222 1 5
+dls coordP111222 1 5 --depot-layer dls
+base coordP111222 2 5
+dls coordP111222 2 5 --depot-layer dls
+base coordP132112 1 5
+dls coordP132112 1 5 --depot-layer dls
+base coordP132112 2 5
+dls coordP132112 2 5 --depot-layer dls
+base coordP131222 1 5
+dls coordP131222 1 5 --depot-layer dls
+base coordP131222 2 5
+dls coordP131222 2 5 --depot-layer dls
+base coordP132222 1 5
+dls coordP132222 1 5 --depot-layer dls
+base coordP132222 2 5
+dls coordP132222 2 5 --depot-layer dls
+base coord200-10-3 1 5
+dls coord200-10-3 1 5 --depot-layer dls
+base coord200-10-3 2 5
+dls coord200-10-3 2 5 --depot-layer dls
+base coord200-10-2b 1 5
+dls coord200-10-2b 1 5 --depot-layer dls
+base coord200-10-2b 2 5
+dls coord200-10-2b 2 5 --depot-layer dls
+base coordP121212 1 5
+dls coordP121212 1 5 --depot-layer dls
+base coordP121212 2 5
+dls coordP121212 2 5 --depot-layer dls
+base coordP123112 1 5
+dls coordP123112 1 5 --depot-layer dls
+base coordP123112 2 5
+dls coordP123112 2 5 --depot-layer dls
+base coordP122222 1 5
+dls coordP122222 1 5 --depot-layer dls
+base coordP122222 2 5
+dls coordP122222 2 5 --depot-layer dls
+base coordP123222 1 5
+dls coordP123222 1 5 --depot-layer dls
+base coordP123222 2 5
+dls coordP123222 2 5 --depot-layer dls
