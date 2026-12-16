@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Performance of CLRP Solver on benchmark instances: gap to the best known solutions and run times of Quick start and of the exact method, with scripts to reproduce every number.">
+<title>CLRP Solver: Performance</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%238a2b1c'/%3E%3Ctext x='16' y='21.5' text-anchor='middle' font-family='Libre Baskerville,Baskerville,Georgia,Times New Roman,serif' font-weight='700' font-size='14' fill='%23ffffff'%3EMC%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/family.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#1b1a17">
+<style>.guide-main{max-width:46rem;margin:1.5rem auto 2.5rem;padding:0 1.2rem;line-height:1.6}.guide-main h2{margin-top:1.6rem}.guide-main .small{font-size:.85rem;opacity:.75}.guide-main .tw{overflow-x:auto}.guide-main table.perf tfoot td{font-weight:600;border-top:2px solid var(--line)}.guide-main pre{overflow-x:auto;padding:.6rem .8rem;background:var(--card);border:1px solid var(--line);border-radius:6px;font-size:.85rem}</style>
+</head>
+<body>
+<div class="fam-bar"><div class="fam-in"><a class="fam-home" href="https://michelecedolin.com/"><span class="fam-mono" aria-hidden="true">MC</span>Michele Cedolin</a><span class="fam-desk">Research software</span><div class="fam-apps" role="navigation" aria-label="Other tools"><a href="https://michelecedolin.com/VRP-Learn/">VRP Solver</a><a href="https://michelecedolin.com/VRP-Variants/">VRP Variants</a><a href="index.html" aria-current="page">CLRP Solver</a><a href="https://michelecedolin.com/LLRP/">LLRP Solver</a><a href="https://michelecedolin.com/forecast-studio/">Forecast Studio</a></div></div></div>
+<header class="top"><div class="wrap">
+  <h1 class="fam-name"><svg class="fam-mark" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M7 16 L3.5 10 L9 7.5 Z"/><rect class="d" x="4.5" y="13.5" width="5" height="5"/><rect x="16" y="3.5" width="4.5" height="4.5"/><rect x="16" y="15.5" width="4.5" height="4.5"/></svg>CLRP Solver</h1>
+  <nav><a href="index.html">Solver</a><a href="learn.html">Learn</a><a href="guide.html">Guide</a></nav>
+  <p class="tagline">Performance</p>
+</div></header>
+
+<main class="guide-main">
+<h1>Performance</h1>
+<p>How close does CLRP Solver come to the best known solutions, and how long does it take? This page reports a small benchmark of the setting that Quick start uses and of the exact method. Every number on it can be reproduced with the scripts in the repository.</p>
+
+<h2>What was measured</h2>
+<ul>
+<li><strong>Instances:</strong> twelve instances from the app's catalogue, with 20 to 200 customers and 5 or 10 possible depots: six of the P set (Prodhon; Prins, Prodhon and Wolfler Calvo 2006), three of the B set (Barreto et al. 2007) and three of the T set (Tuzun and Burke 1999).</li>
+<li><strong>Setting:</strong> the one Quick start runs. Iterated local search with RVND over five common neighbourhoods, 5 seconds per run, a search over depot sets on instances with at least 100 customers and at most 10 depots, and a run stops as soon as it reaches the best known value.</li>
+<li><strong>Engine:</strong> the same WebAssembly engine and the same argument list as the page, run from Node.js instead of a browser tab.</li>
+<li><strong>Best known values:</strong> the values in the app's catalogue, taken from published tables (see <a href="learn.html">Learn</a>). They are not certified optima.</li>
+</ul>
+
+<!-- results:start -->
+<p class="small">Measured on 2026-12-16 on a cloud machine (Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores, Node.js v22.23.5), 3 runs at a time. A browser on a laptop is usually somewhat slower or faster; the time limit is the same.</p>
+<h2 id="quick">Quick start</h2>
+<p>Each instance was solved three times (seeds 1, 2 and 3) with exactly the setting that Quick start uses. Gap is the cost above the best known value, in percent.</p>
+<div class="tw"><table class="res perf"><thead><tr><th>Instance</th><th>Customers</th><th>Depots</th><th>Best known</th><th>Mean gap %</th><th>Best gap %</th><th>Worst gap %</th><th>Mean time s</th><th>Depot-set search</th></tr></thead><tbody>
+<tr><td>20-5-1a (P)</td><td>20</td><td>5</td><td>54 793</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.1</td><td>no</td></tr>
+<tr><td>50-5-1 (P)</td><td>50</td><td>5</td><td>90 111</td><td>0.08</td><td>0.00</td><td>0.23</td><td>2.7</td><td>no</td></tr>
+<tr><td>100-5-1 (P)</td><td>100</td><td>5</td><td>274 814</td><td>1.62</td><td>1.55</td><td>1.67</td><td>5.1</td><td>yes</td></tr>
+<tr><td>100-10-1 (P)</td><td>100</td><td>10</td><td>287 661</td><td>10.29</td><td>7.92</td><td>12.19</td><td>5.1</td><td>yes</td></tr>
+<tr><td>200-10-1 (P)</td><td>200</td><td>10</td><td>474 702</td><td>2.95</td><td>1.90</td><td>3.53</td><td>5.1</td><td>yes</td></tr>
+<tr><td>200-10-1b (P)</td><td>200</td><td>10</td><td>375 177</td><td>3.07</td><td>2.85</td><td>3.44</td><td>5.1</td><td>yes</td></tr>
+<tr><td>Christofides69-50x5 (B)</td><td>50</td><td>5</td><td>566</td><td>2.60</td><td>1.20</td><td>3.54</td><td>5.1</td><td>no</td></tr>
+<tr><td>Christofides69-75x10 (B)</td><td>75</td><td>10</td><td>849</td><td>2.33</td><td>1.26</td><td>2.98</td><td>5.1</td><td>no</td></tr>
+<tr><td>Christofides69-100x10 (B)</td><td>100</td><td>10</td><td>833</td><td>5.38</td><td>4.94</td><td>6.08</td><td>5.1</td><td>yes</td></tr>
+<tr><td>P111112 (T)</td><td>100</td><td>10</td><td>1 468</td><td>7.04</td><td>5.49</td><td>8.87</td><td>5.1</td><td>yes</td></tr>
+<tr><td>P121112 (T)</td><td>200</td><td>10</td><td>2 238</td><td>12.56</td><td>9.17</td><td>15.10</td><td>5.1</td><td>yes</td></tr>
+<tr><td>P131112 (T)</td><td>150</td><td>10</td><td>1 892</td><td>8.00</td><td>7.57</td><td>8.34</td><td>5.1</td><td>yes</td></tr>
+</tbody><tfoot><tr><td>All 12 instances</td><td></td><td></td><td></td><td>4.66</td><td></td><td></td><td>4.5</td><td></td></tr></tfoot></table></div>
+<p>5 of the 36 runs reached the best known value and stopped early. The other runs used the full 5 seconds.</p>
+<h2 id="exact">Solve exactly</h2>
+<p>The exact method (a mixed-integer model solved with HiGHS for each set of open depots) on four small instances, with a limit of 10 minutes each. Lower bound is the best proven bound; when it equals the cost, the solution is optimal.</p>
+<div class="tw"><table class="res perf"><thead><tr><th>Instance</th><th>Best known</th><th>Cost found</th><th>Lower bound</th><th>Time s</th><th>Result</th></tr></thead><tbody>
+<tr><td>20-5-1a</td><td>54 793</td><td>54 793</td><td>54 793</td><td>396</td><td>optimal</td></tr>
+<tr><td>20-5-1b</td><td>39 104</td><td>39 104</td><td>39 104</td><td>19</td><td>optimal</td></tr>
+<tr><td>20-5-2a</td><td>48 908</td><td>48 908</td><td>48 908</td><td>203</td><td>optimal</td></tr>
+<tr><td>20-5-2b</td><td>37 542</td><td>37 542</td><td>37 542</td><td>17</td><td>optimal</td></tr>
+</tbody></table></div>
+<!-- results:end -->
+
+<h2 id="reproduce">How to reproduce</h2>
+<p>You need Node.js 18 or newer and Python 3. The script runs every line of <code>tools/benchmark/jobs.txt</code>, three at a time. The Quick start runs take about one minute in total; the four exact runs take up to ten minutes each.</p>
+<pre><code>git clone https://github.com/MicheleCedolin/CLRP
+cd CLRP
+bash tools/benchmark/run.sh
+python3 tools/benchmark/make_page.py</code></pre>
+<p>The raw results, one line per run, are in <code>tools/benchmark/results/results.jsonl</code>. One Quick start run can also be repeated alone, for example <code>node tools/benchmark/quick.cjs coord200-10-1 1</code> (instance and seed).</p>
+
+<h2>Limits of this benchmark</h2>
+<ul>
+<li>Three seeds on twelve instances is a small sample. The mean gap is a guide, not a precise estimate.</li>
+<li>Results depend on the speed of the machine. In a slower browser a 5-second run does less work and can end with a larger gap.</li>
+<li>The early stop uses the best known value. On your own instances, which have no best known value, every run uses the full time.</li>
+<li>The setting rule for the depot-set search was chosen on other test sets and checked on a fresh one; the details are in the repository (<code>engine/tests/dls_check</code>).</li>
+</ul>
+<p class="small">Developer: Michele Cedolin.</p>
+</main>
+<div class="fam-foot"><span class="fam-mono" aria-hidden="true">MC</span><span>Research software by <a href="https://michelecedolin.com/">Michele Cedolin</a></span><span class="fam-links"><a href="index.html">Solver</a><a href="learn.html">Learn</a><a href="guide.html">Guide</a><a href="performance.html">Performance</a><a href="https://github.com/MicheleCedolin/CLRP">GitHub</a><a href="https://michelecedolin.com/">michelecedolin.com</a></span><span class="fam-contact">More questions? <a href="mailto:contact@michelecedolin.com">contact@michelecedolin.com</a></span><span class="fam-privacy">Anonymous usage counts only (<a href="privacy.html">GoatCounter</a>): no cookies, no personal data, no IP addresses stored.</span></div>
+<script src="js/pwa.js" data-app="CLRP Solver" data-key="clrp" data-nav="header nav"></script>
+<script data-goatcounter="https://michelecedolin.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

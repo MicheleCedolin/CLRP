@@ -8,6 +8,9 @@
   only on instances with at least 100 customers and at most 10 depots (rule tested on two further instance sets, see README).
 - Exact section: the expected time and what happens at the time limit are stated before the run.
 - Footer shows the release and engine version; the top bar lists all five applications in the same order.
+- Performance page (`performance.html`, linked from every footer): gap to the best known values and run times of Quick start
+  on 12 instances (3 seeds) and of the exact method on 4 small instances. `tools/benchmark/` reproduces every number
+  (`run.sh`, then `make_page.py`).
 
 ## 1.2.0 (2026-12-13, https://doi.org/10.5281/zenodo.25154129)
 

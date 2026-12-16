@@ -8,7 +8,7 @@
 'use strict';
 // @@PRECACHE-BEGIN
 const PREFIX = "clrp-";
-const BUILD = '9ce26eb0f7f1';
+const BUILD = '7e13dace102c';
 const FILES = [
   "css/family.css",
   "css/fonts/LICENSE-LibreBaskerville.txt",
@@ -128,6 +128,7 @@ const FILES = [
   "js/route-player.js",
   "learn.html",
   "manifest.webmanifest",
+  "performance.html",
   "privacy.html",
   "wasm/clrp.wasm"
 ];
